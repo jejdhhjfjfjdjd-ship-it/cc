@@ -6,112 +6,175 @@
 <title>TTAN JONG — Portal & Key Studio</title>
 <style>
   :root {
-    --bg-0: #05070b;
-    --bg-1: #0a0e15;
-    --surface: rgba(17, 21, 29, 0.75);
-    --surface-solid: #0e1219;
-    --surface-2: rgba(255, 255, 255, 0.04);
-    --line: rgba(148, 163, 184, 0.16);
-    --line-strong: rgba(226, 232, 240, 0.34);
-    --silver: #f8fafc;
-    --silver-mid: #cbd5e1;
-    --muted: #8b98ab;
+    --bg: #070a0f;
+    --surface: rgba(20, 26, 36, 0.65);
+    --surface-solid: #0f141c;
+    --line: rgba(148, 163, 184, 0.15);
+    --line-glow: rgba(125, 211, 252, 0.4);
+    --text-main: #f8fafc;
+    --text-sub: #94a3b8;
+    --accent: #38bdf8;
+    --accent-glow: rgba(56, 189, 248, 0.25);
+    --success: #4ade80;
     --danger: #fb7185;
-    --ok: #4ade80;
-    --accent: #7dd3fc;
-    --metal-btn: linear-gradient(180deg, #ffffff 0%, #dbe3ec 48%, #9aa7b8 100%);
-    --glow: 0 0 40px rgba(125, 211, 252, 0.12);
+    --metal: linear-gradient(180deg, #ffffff 0%, #e2e8f0 45%, #94a3b8 100%);
   }
 
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif; }
+  
   body {
     margin: 0; min-height: 100vh;
-    background:
-      radial-gradient(circle at 12% 8%, rgba(125, 211, 252, 0.10), transparent 42%),
-      radial-gradient(circle at 88% 92%, rgba(167, 139, 250, 0.10), transparent 46%),
-      linear-gradient(180deg, var(--bg-1), var(--bg-0));
-    color: var(--silver-mid); padding: 24px 16px 48px;
+    background: 
+      radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.08), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(167, 139, 250, 0.08), transparent 40%),
+      var(--bg);
+    color: var(--text-main); padding: 24px 16px 60px;
+    display: flex; justify-content: center;
+    overflow-x: hidden;
   }
+
+  /* Lưới nền mờ ảo */
   body::before {
     content: ""; position: fixed; inset: 0;
-    background-image: linear-gradient(rgba(148,163,184,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.035) 1px, transparent 1px);
-    background-size: 44px 44px; mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 78%);
+    background-image: 
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 50px 50px;
+    mask-image: radial-gradient(circle at center, #000 30%, transparent 80%);
     pointer-events: none; z-index: 0;
   }
 
-  .wrap { position: relative; z-index: 1; max-width: 820px; margin: 0 auto; animation: fadeUp 0.5s ease both; }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  .wrap { position: relative; z-index: 1; width: 100%; max-width: 780px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* HERO */
+  /* ================= HERO ================= */
   .hero {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px;
-    padding: 22px 24px; border-radius: 20px; background: var(--surface);
-    backdrop-filter: blur(18px); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px;
+    padding: 24px 28px; border-radius: 24px;
+    background: var(--surface); backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid var(--line);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1), 0 0 40px var(--accent-glow);
     position: relative; overflow: hidden;
   }
-  .brand-row { display: flex; align-items: center; gap: 12px; }
-  .orb { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, var(--accent)); box-shadow: 0 0 18px rgba(125,211,252,0.8); }
-  .title { font-size: 19px; font-weight: 800; letter-spacing: 2.5px; color: var(--silver); }
-  .badge { font-size: 10.5px; font-weight: 700; color: var(--ok); padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(74,222,128,0.35); background: var(--surface-2); }
-  .badge::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); animation: pulse 1.6s infinite; }
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
-  .subtitle { margin-top: 6px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
-  .row { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; }
+  /* Ánh sáng quét qua hero */
+  .hero::after {
+    content: ""; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+    transform: skewX(-20deg); animation: shine 8s infinite;
+  }
+  @keyframes shine { 0% { left: -100%; } 20% { left: 200%; } 100% { left: 200%; } }
 
+  .brand-row { display: flex; align-items: center; gap: 14px; }
+  .orb { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 20px var(--accent); }
+  .title { font-size: 22px; font-weight: 800; letter-spacing: 2px; color: #fff; text-shadow: 0 0 20px rgba(255,255,255,0.2); }
+  .badge { 
+    font-size: 10px; font-weight: 800; color: var(--accent); padding: 5px 12px; border-radius: 999px; 
+    border: 1px solid rgba(56, 189, 248, 0.3); background: rgba(56, 189, 248, 0.1); letter-spacing: 0.5px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  
+  .subtitle { margin-top: 8px; font-size: 13px; color: var(--text-sub); font-weight: 500; letter-spacing: 0.3px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+  /* ================= BUTTONS ================= */
   .btn-metal {
-    display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 11px 18px; border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.55); background: var(--metal-btn); color: #05070b; font-weight: 800; font-size: 12px;
-    text-decoration: none; cursor: pointer; box-shadow: 0 8px 22px rgba(0,0,0,0.5); transition: transform 0.15s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.6); background: var(--metal); color: #000; font-weight: 800; font-size: 13px;
+    text-decoration: none; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,1);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); position: relative; overflow: hidden;
   }
-  .btn-metal:hover { filter: brightness(1.05); transform: translateY(-1px); }
+  .btn-metal:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255,255,255,0.15); filter: brightness(1.05); }
+  .btn-metal:active { transform: translateY(0); }
+
   .btn-dark {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 15px; border-radius: 12px;
-    border: 1px solid var(--line); background: var(--surface-2); color: var(--silver); font-weight: 700; font-size: 12px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 16px; border-radius: 14px;
+    border: 1px solid var(--line); background: rgba(255,255,255,0.03); color: var(--text-main); font-weight: 700; font-size: 13px;
+    cursor: pointer; transition: all 0.2s ease; backdrop-filter: blur(10px);
   }
-  .btn-dark:hover { border-color: var(--line-strong); background: rgba(255,255,255,0.07); }
-  .btn-mini { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--silver-mid); font-size: 10.5px; font-weight: 700; cursor: pointer; }
+  .btn-dark:hover { background: rgba(255,255,255,0.08); border-color: var(--line-glow); }
+
+  .btn-mini { 
+    padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,0.03); 
+    color: var(--text-sub); font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.2s ease;
+  }
+  .btn-mini:hover { color: #fff; border-color: var(--line-glow); background: rgba(255,255,255,0.08); }
   .btn-mini.danger { color: var(--danger); border-color: rgba(251,113,133,0.3); }
+  .btn-mini.danger:hover { background: rgba(251,113,133,0.15); color: #fff; }
 
-  /* TOP ADMIN GATE */
-  .admin-top-gate { display: none; width: 100%; margin-top: 14px; padding: 14px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--line); }
-  .admin-top-gate.active { display: block; animation: fadeUp 0.3s ease; }
+  /* ================= ADMIN GATE ================= */
+  .admin-top-gate { display: none; width: 100%; margin-top: 18px; padding: 16px; border-radius: 16px; background: rgba(0,0,0,0.2); border: 1px dashed rgba(255,255,255,0.15); }
+  .admin-top-gate.active { display: block; animation: slideUp 0.3s ease; }
 
-  /* PANELS */
-  .panel { margin-top: 18px; background: var(--surface); backdrop-filter: blur(16px); border: 1px solid var(--line); border-radius: 20px; padding: 22px; box-shadow: 0 20px 46px rgba(0,0,0,0.55); display: none; }
-  .panel.active { display: block; animation: fadeUp 0.3s ease; }
-  .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid rgba(203,213,225,0.10); }
-  .panel-title { font-size: 12px; font-weight: 800; letter-spacing: 1.4px; color: var(--silver); display: flex; align-items: center; gap: 8px; }
-  .panel-title::before { content: ""; width: 3px; height: 14px; border-radius: 2px; background: linear-gradient(180deg, var(--accent), transparent); }
-
-  input[type="text"], input[type="password"], input[type="date"] {
-    width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #05070b; color: var(--silver); font-size: 13px; outline: none;
+  /* ================= PANELS ================= */
+  .panel { 
+    margin-top: 20px; background: var(--surface); backdrop-filter: blur(20px);
+    border: 1px solid var(--line); border-radius: 24px; padding: 24px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+    display: none;
   }
-  input:focus { border-color: rgba(125,211,252,0.55); box-shadow: 0 0 0 3px rgba(125,211,252,0.12); }
-  .status-msg { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
-  .err { color: var(--danger); }
-  .ok { color: var(--ok); }
+  .panel.active { display: block; animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+  
+  .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .panel-title { font-size: 13px; font-weight: 800; letter-spacing: 1.5px; color: #fff; display: flex; align-items: center; gap: 10px; }
+  .panel-title::before { content: ""; width: 4px; height: 16px; border-radius: 4px; background: linear-gradient(to bottom, var(--accent), transparent); }
 
-  /* LOG SECURE BOX */
-  .log-secure-box { margin-bottom: 18px; padding: 14px; border-radius: 14px; background: #04060a; border: 1px solid rgba(251,113,133,0.2); }
-  .log-secure-box .head { font-size: 11px; color: var(--danger); font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-  .log-content { height: 120px; overflow-y: auto; font-family: monospace; font-size: 10.5px; line-height: 1.7; display: none; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 10px; }
+  /* ================= INPUTS ================= */
+  input[type="text"], input[type="password"], input[type="date"] {
+    width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); 
+    background: rgba(0,0,0,0.3); color: #fff; font-size: 13px; font-weight: 500; outline: none;
+    transition: all 0.2s ease;
+  }
+  input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15); background: rgba(0,0,0,0.5); }
+  input::placeholder { color: #64748b; }
+  
+  .status-msg { margin-top: 10px; font-size: 12px; font-weight: 500; color: var(--text-sub); }
+  .err { color: var(--danger); }
+  .ok { color: var(--success); }
+
+  /* ================= LOG SECURE ================= */
+  .log-secure-box { 
+    margin-bottom: 20px; padding: 16px; border-radius: 16px; 
+    background: rgba(251, 113, 133, 0.05); border: 1px solid rgba(251, 113, 133, 0.2); 
+  }
+  .log-secure-box .head { font-size: 11.5px; color: var(--danger); font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; letter-spacing: 0.5px; }
+  .log-content { 
+    height: 140px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; 
+    font-size: 11px; line-height: 1.8; display: none; margin-top: 14px; 
+    border-top: 1px solid rgba(255,255,255,0.06); padding-top: 14px; color: #cbd5e1;
+  }
   .log-content.show { display: block; }
-  .log-time { color: #64748b; }
-  .log-ok { color: var(--ok); }
+  .log-time { color: #64748b; margin-right: 6px; }
+  .log-ok { color: var(--success); }
   .log-err { color: var(--danger); }
 
-  /* KEY TABLE */
-  .key-table { margin-top: 14px; max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-  .key-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 13px; border-radius: 12px; background: #06080d; border: 1px solid rgba(203,213,225,0.10); }
-  .key-code { font-weight: 800; color: var(--silver); font-size: 12.5px; }
-  .key-meta { font-size: 10.5px; color: var(--muted); margin-top: 3px; }
-  .mini-actions { display: flex; gap: 6px; }
+  /* ================= KEY LIST ================= */
+  .key-table { margin-top: 16px; max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+  .key-table::-webkit-scrollbar { width: 6px; }
+  .key-table::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 6px; }
+  
+  .key-row { 
+    display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; 
+    border-radius: 14px; background: rgba(0,0,0,0.25); border: 1px solid var(--line); 
+    transition: all 0.2s ease;
+  }
+  .key-row:hover { background: rgba(0,0,0,0.4); border-color: rgba(255,255,255,0.15); }
+  .key-code { font-weight: 800; color: #fff; font-size: 13.5px; letter-spacing: 0.5px; }
+  .key-meta { font-size: 11px; color: var(--text-sub); margin-top: 4px; font-weight: 500; }
+  .mini-actions { display: flex; gap: 8px; }
 
-  /* APP DOWNLOAD GUIDE */
-  .app-guide { margin-top: 14px; padding: 14px; border-radius: 14px; background: rgba(125,211,252,0.05); border: 1px solid rgba(125,211,252,0.2); font-size: 12px; line-height: 1.6; }
-  .app-guide a { color: var(--accent); text-decoration: underline; font-weight: 700; }
+  /* ================= APP GUIDE ================= */
+  .app-guide { 
+    margin-top: 16px; padding: 16px; border-radius: 16px; 
+    background: rgba(56, 189, 248, 0.05); border: 1px solid rgba(56, 189, 248, 0.15); 
+    font-size: 12.5px; line-height: 1.7; color: #e2e8f0;
+  }
+  .app-guide strong { color: var(--accent); display: block; margin-bottom: 6px; font-size: 13px; }
+  .app-guide a { color: var(--accent); text-decoration: none; font-weight: 700; border-bottom: 1px dashed var(--accent); transition: opacity 0.2s; }
+  .app-guide a:hover { opacity: 0.8; }
 
-  .foot { margin-top: 22px; text-align: center; font-size: 11px; color: var(--muted); }
+  .foot { margin-top: 30px; text-align: center; font-size: 11px; color: var(--text-sub); letter-spacing: 0.5px; }
 </style>
 </head>
 <body>
@@ -121,15 +184,14 @@
       <div class="brand-row">
         <span class="orb"></span>
         <span class="title">TTAN JONG</span>
-        <span class="badge">v37.0 · GIT SYNC</span>
+        <span class="badge">v37.0 · AUTO SYNC</span>
       </div>
-      <div class="subtitle">Tải tool trực tiếp từ GitHub · 1 Key / 1 Thiết bị · Bảo mật tối đa</div>
+      <div class="subtitle">Tải tool trực tiếp · 1 Key / 1 Thiết bị · Bảo mật tối đa</div>
     </div>
     <div class="row">
-      <!-- Tự động nhúng link Raw GitHub của bạn -->
-      <a id="btnDownloadGit" class="btn-metal" href="https://raw.githubusercontent.com/jejdhhjfjfjdjd-ship-it/cc/refs/heads/main/chan%C4%91e%CC%82.js" download="ttan-jong.js">⬇ TẢI TOOL</a>
+      <!-- TỰ ĐỘNG TẢI FILE NẰM CÙNG THƯ MỤC -->
+      <a id="btnDownloadGit" class="btn-metal" href="./chan%C4%91e%CC%82.js" download="ttan-jong.user.js">⬇ TẢI TOOL NGAY</a>
       <button id="btnCopyGitUrl" class="btn-dark">COPY LINK</button>
-      <!-- Nút đăng nhập Admin ngay trên đầu -->
       <button id="btnShowAdminLogin" class="btn-dark">👑 ADMIN</button>
     </div>
 
@@ -144,14 +206,14 @@
     </div>
   </div>
 
-  <!-- KHU VỰC ADMIN (Hiện khi đăng nhập thành công) -->
+  <!-- KHU VỰC ADMIN -->
   <div id="adminPanel" class="panel">
     <div class="panel-head">
       <span class="panel-title">QUẢN LÝ KEY & LOG</span>
       <button id="btnAdminLock" class="btn-mini danger">ĐĂNG XUẤT</button>
     </div>
 
-    <!-- LOG ADMIN: Nằm trên cùng & Yêu cầu mật khẩu -->
+    <!-- LOG ADMIN -->
     <div class="log-secure-box">
       <div class="head">
         <span>⚠ NHẬT KÝ HOẠT ĐỘNG</span>
@@ -169,11 +231,11 @@
     </div>
 
     <!-- TẠO KEY -->
-    <div class="row" style="margin-bottom:8px;">
+    <div class="row" style="margin-bottom:10px;">
       <input id="inpNewKey" type="text" placeholder="Tên key hoặc RANDOM..." style="text-transform:uppercase; flex:1;" />
       <button id="btnGenKey" class="btn-dark">RANDOM</button>
     </div>
-    <div class="row" style="margin-bottom:12px;">
+    <div class="row" style="margin-bottom:16px;">
       <input id="inpNewExp" type="date" style="flex:1;" />
       <button id="btnExp7" class="btn-mini">+7D</button>
       <button id="btnExp30" class="btn-mini">+30D</button>
@@ -192,42 +254,42 @@
   <div class="panel active" id="userPanel">
     <div class="panel-head">
       <span class="panel-title">KÍCH HOẠT KEY</span>
-      <span id="lblDevice" style="font-size:10.5px;color:var(--muted);font-family:monospace;"></span>
+      <span id="lblDevice" style="font-size:11px; color:var(--text-sub); font-family:monospace; font-weight:600;"></span>
     </div>
 
     <div id="boxVerify">
       <div class="row">
         <input id="inpUserKey" type="text" placeholder="Nhập key kích hoạt..." style="text-transform:uppercase;flex:1;" autocomplete="off" />
-        <button id="btnActivateKey" class="btn-metal">KẾT NỐI</button>
+        <button id="btnActivateKey" class="btn-metal" style="padding:12px 24px;">KẾT NỐI</button>
       </div>
-      <label style="display:flex; align-items:flex-start; gap:9px; margin-top:13px; font-size:11.5px; color:var(--silver-mid); cursor:pointer;">
-        <input id="chkAgree" type="checkbox" style="margin-top:3px; accent-color:var(--accent); width:15px; height:15px;" />
+      <label style="display:flex; align-items:flex-start; gap:10px; margin-top:16px; font-size:12px; color:var(--text-sub); cursor:pointer; line-height:1.5;">
+        <input id="chkAgree" type="checkbox" style="margin-top:2px; accent-color:var(--accent); width:16px; height:16px;" />
         <span>Tôi đồng ý tự chịu trách nhiệm khi sử dụng tool; nếu tool lỗi sẽ báo Admin &amp; tải lại trang.</span>
       </label>
       <div id="verifyMsg" class="status-msg"></div>
     </div>
 
     <div id="boxActiveCard" style="display:none;">
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:14px;background:rgba(74,222,128,0.05);border:1px solid rgba(74,222,128,0.25);">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:18px;border-radius:16px;background:rgba(74,222,128,0.05);border:1px solid rgba(74,222,128,0.2);">
         <div>
-          <div style="font-size:10px;color:var(--muted);">KEY ĐANG DÙNG</div>
-          <div id="activeKeyText" style="font-size:16px;font-weight:800;color:var(--silver);margin-top:2px;"></div>
-          <div id="activeExpText" style="font-size:11px;color:var(--ok);margin-top:2px;"></div>
+          <div style="font-size:11px;color:var(--success);font-weight:700;letter-spacing:0.5px;margin-bottom:4px;">KEY ĐANG DÙNG</div>
+          <div id="activeKeyText" style="font-size:18px;font-weight:800;color:#fff;letter-spacing:1px;"></div>
+          <div id="activeExpText" style="font-size:12px;color:var(--text-sub);margin-top:4px;font-weight:500;"></div>
         </div>
-        <button id="btnSwitchKey" class="btn-dark">ĐỔI KEY</button>
+        <button id="btnSwitchKey" class="btn-dark" style="padding:10px 16px;">ĐỔI KEY</button>
       </div>
     </div>
 
     <!-- HƯỚNG DẪN CÀI ĐẶT TRÊN iOS -->
     <div class="app-guide">
-      <strong style="color:var(--silver);">📱 HƯỚNG DẪN CÀI ĐẶT (iOS):</strong><br>
+      <strong>📱 HƯỚNG DẪN CÀI ĐẶT (iOS)</strong>
       1. Tải app <a href="https://apps.apple.com/vn/app/userscripts/id1463298887?l=vi" target="_blank">Userscripts trên App Store</a>.<br>
       2. Mở app Userscripts, cài đặt thư mục lưu script.<br>
-      3. Bấm <b>TẢI TOOL</b> ở trên, sau đó chọn "Mở bằng Userscripts".<br>
+      3. Bấm <b>TẢI TOOL NGAY</b> ở trên, sau đó chọn "Mở bằng Userscripts".<br>
       4. Vào trang web yourhomework.net, bật extension và nhập Key để chạy.
     </div>
 
-    <div id="portalLog" style="margin-top:14px;padding:12px;height:100px;overflow-y:auto;border-radius:12px;background:#04060a;border:1px solid rgba(203,213,225,0.1);font-family:monospace;font-size:11px;line-height:1.6;"></div>
+    <div id="portalLog" style="margin-top:16px;padding:14px;height:110px;overflow-y:auto;border-radius:14px;background:rgba(0,0,0,0.4);border:1px solid var(--line);font-family:ui-monospace,monospace;font-size:11px;line-height:1.7;color:var(--text-sub);"></div>
   </div>
 
   <div class="foot">Tool lỗi → Báo <b>Admin</b> &amp; load lại trang · Bảo mật bởi TTAN Core</div>
@@ -237,9 +299,9 @@
 (() => {
   "use strict";
 
-  // Tự động nhúng link GitHub của bạn
-  const GITHUB_SCRIPT_URL = "https://raw.githubusercontent.com/jejdhhjfjfjdjd-ship-it/cc/refs/heads/main/chan%C4%91e%CC%82.js";
-  const GITHUB_KEYS_JSON_URL = "https://raw.githubusercontent.com/jejdhhjfjfjdjd-ship-it/cc/refs/heads/main/keys.json";
+  // Tự động lấy link hiện tại của trang để tạo link tải file cùng thư mục
+  const currentPath = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+  const GITHUB_SCRIPT_URL = currentPath + "chan%C4%91e%CC%82.js";
 
   // Hash SHA-256 của "2026" và "log@2026"
   const ADMIN_PIN_HASH = "8f5b03b1c9f28ae7a3e1d86cbf1c3a1e9e2f3d5c7a9b1e3f5d7c9a0b2e4f6a8c"; 
@@ -558,7 +620,7 @@
   $("btnCopyGitUrl").onclick = async () => {
     try {
       await navigator.clipboard.writeText(GITHUB_SCRIPT_URL);
-      alert("Đã copy link RAW GitHub!");
+      alert("Đã copy link tải tool!");
     } catch (_) {
       alert("Không copy được, hãy copy thủ công.");
     }
@@ -567,7 +629,7 @@
   // INIT
   $("lblDevice").textContent = getDeviceId();
   renderVerify();
-  log(">> TTAN JONG Portal sẵn sàng.", "#f8fafc");
+  log(">> TTAN JONG Portal đã sẵn sàng.", "#38bdf8");
 })();
 </script>
 </body>
