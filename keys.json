@@ -1,9 +1,0 @@
-{
-  "updatedAt": "2026-12-03",
-  "keys": [
-    { "key": "TTAN", "expiresAt": "2027-01-02", "lockedDevice": null },
-    { "key": "TTANJONG-VIP", "expiresAt": "2026-12-31", "lockedDevice": null },
-    { "key": "DBUOI", "expiresAt": "2026-12-09", "lockedDevice": null },
-    { "key": "JONG-FOREVER", "expiresAt": null, "lockedDevice": null }
-  ]
-}
