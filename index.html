@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TTAN JONG — Portal, Download & Key Studio</title>
+<style>
+  :root {
+    --bg-0: #07090d;
+    --bg-1: #0d1017;
+    --surface: rgba(18, 22, 30, 0.94);
+    --surface-2: rgba(255, 255, 255, 0.035);
+    --line: rgba(203, 213, 225, 0.18);
+    --line-strong: rgba(226, 232, 240, 0.34);
+    --silver: #f1f5f9;
+    --silver-mid: #cbd5e1;
+    --muted: #94a3b8;
+    --danger: #f87171;
+    --metal-btn: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 52%, #94a3b8 100%);
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(203, 213, 225, 0.14), transparent 55%),
+      linear-gradient(180deg, var(--bg-1), var(--bg-0));
+    color: var(--silver-mid);
+    padding: 20px 14px 36px;
+  }
+
+  .wrap {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px;
+    border-radius: 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .orb {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--silver);
+    box-shadow: 0 0 12px rgba(241, 245, 249, 0.55);
+  }
+
+  .title {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--silver);
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--silver-mid);
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+
+  .subtitle {
+    margin-top: 5px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .btn-metal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    background: var(--metal-btn);
+    color: #07090d;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 0.4px;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    transition: transform 0.14s ease, filter 0.14s ease;
+  }
+
+  .btn-metal:hover {
+    filter: brightness(1.04);
+    transform: translateY(-1px);
+  }
+
+  .btn-dark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--silver);
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .btn-dark:hover {
+    border-color: var(--line-strong);
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .grid {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 700px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(203, 213, 225, 0.12);
+  }
+
+  .panel-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+    color: var(--silver);
+  }
+
+  .row {
+    display: flex;
+    gap: 8px;
+  }
+
+  input[type="text"],
+  input[type="password"],
+  input[type="date"] {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #07090d;
+    color: var(--silver);
+    font-size: 12.5px;
+    outline: none;
+  }
+
+  input:focus {
+    border-color: var(--line-strong);
+  }
+
+  .agree-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 11px;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--silver-mid);
+    cursor: pointer;
+  }
+
+  .agree-box input {
+    margin-top: 2px;
+    accent-color: var(--silver);
+    cursor: pointer;
+  }
+
+  .status-msg {
+    margin-top: 8px;
+    font-size: 11.5px;
+    min-height: 16px;
+    color: var(--muted);
+  }
+
+  .err {
+    color: var(--danger);
+  }
+
+  .guide-card {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 11px;
+    background: rgba(226, 232, 240, 0.04);
+    border: 1px solid var(--line);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .guide-card strong {
+    color: var(--silver);
+  }
+
+  .key-table {
+    margin-top: 12px;
+    max-height: 220px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .key-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: #080a0f;
+    border: 1px solid rgba(203, 213, 225, 0.14);
+    font-size: 11.5px;
+  }
+
+  .key-code {
+    font-weight: 800;
+    color: var(--silver);
+    letter-spacing: 0.5px;
+  }
+
+  .key-meta {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .mini-actions {
+    display: flex;
+    gap: 5px;
+  }
+
+  .btn-mini {
+    padding: 5px 8px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--silver-mid);
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-mini:hover {
+    color: var(--silver);
+    border-color: var(--line-strong);
+  }
+
+  .log-box {
+    margin-top: 12px;
+    padding: 10px 12px;
+    height: 115px;
+    overflow-y: auto;
+    border-radius: 10px;
+    background: #07090d;
+    border: 1px solid rgba(203, 213, 225, 0.16);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    line-height: 1.55;
+  }
+
+  .foot {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="brand-row">
+        <span class="orb"></span>
+        <span class="title">TTAN JONG</span>
+        <span class="badge">v36.0 · GIT SYNC</span>
+      </div>
+      <div class="subtitle">Cổng tải tool trực tiếp từ GitHub · Khóa 1 key / 1 thiết bị · Quản lý &amp; tạo key Admin</div>
+    </div>
+    <div class="row">
+      <a id="btnDownloadGit" class="btn-metal" href="#" download="ttan-jong-v36.user.js">TẢI TOOL</a>
+      <button id="btnCopyGitUrl" class="btn-dark">COPY LINK RAW</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- CỘT TRÁI: KÍCH HOẠT KEY 1 THIẾT BỊ + HƯỚNG DẪN -->
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">KÍCH HOẠT KEY</span>
+        <span id="lblDevice" style="font-size:10.5px;color:var(--muted);"></span>
+      </div>
+
+      <div id="boxVerify">
+        <div class="row">
+          <input id="inpUserKey" type="text" placeholder="Nhập key (VD: TTAN)..." style="text-transform:uppercase;" autocomplete="off" />
+          <button id="btnActivateKey" class="btn-metal">KẾT NỐI</button>
+        </div>
+
+        <label class="agree-box">
+          <input id="chkAgree" type="checkbox" />
+          <span>Tôi đồng ý tự chịu trách nhiệm khi sử dụng tool; nếu tool lỗi sẽ báo Admin &amp; tải lại trang.</span>
+        </label>
+
+        <div id="verifyMsg" class="status-msg"></div>
+      </div>
+
+      <div id="boxActiveCard" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;background:#080a0f;border:1px solid var(--line);">
+          <div>
+            <div style="font-size:10px;color:var(--muted);">KEY ĐANG KẾT NỐI</div>
+            <div id="activeKeyText" style="font-size:14px;font-weight:800;color:var(--silver);margin-top:2px;"></div>
+            <div id="activeExpText" style="font-size:11px;color:var(--muted);margin-top:2px;"></div>
+          </div>
+          <button id="btnSwitchKey" class="btn-dark">ĐỔI KEY</button>
+        </div>
+
+        <div id="guideBox" class="guide-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+            <strong>HƯỚNG DẪN SỬ DỤNG</strong>
+            <button id="btnToggleGuide" class="btn-mini">ẨN / HIỆN</button>
+          </div>
+          <div id="guideContent">
+            <div>1. Nhấn <b>TẢI TOOL</b> ở trên để tải file script từ GitHub.</div>
+            <div>2. Nạp script vào trình duyệt / extension trên <b>yourhomework.net</b>.</div>
+            <div>3. Mỗi key chỉ gắn 1 thiết bị; tick đồng ý chịu trách nhiệm trước khi chạy.</div>
+            <div style="color:#fca5a5;margin-top:4px;">4. Nếu tool lỗi khi chạy: hãy báo Admin &amp; tải lại trang.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="portalLog" class="log-box"></div>
+    </div>
+
+    <!-- CỘT PHẢI: TRANG QUẢN LÝ & TẠO KEY (ADMIN PIN: 2026) -->
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">QUẢN LÝ &amp; TẠO KEY</span>
+        <button id="btnSyncGit" class="btn-mini">ĐỒNG BỘ GIT</button>
+      </div>
+
+      <div id="adminGate">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:9px;">Nhập mã PIN Admin để tạo key mới, đặt hạn dùng và mở khóa thiết bị.</div>
+        <div class="row">
+          <input id="inpAdminPin" type="password" placeholder="Mã PIN Admin (2026)..." autocomplete="off" />
+          <button id="btnAdminAuth" class="btn-metal">MỞ ADMIN</button>
+        </div>
+        <div id="adminGateErr" class="status-msg err"></div>
+      </div>
+
+      <div id="adminPanel" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;">
+          <span style="font-size:11px;color:var(--muted);">1 key / 1 thiết bị · Lưu local + xuất <code>keys.json</code></span>
+          <button id="btnAdminLock" class="btn-mini">KHÓA</button>
+        </div>
+
+        <div class="row" style="margin-bottom:7px;">
+          <input id="inpNewKey" type="text" placeholder="Tên key hoặc bấm RANDOM" style="text-transform:uppercase;" />
+          <button id="btnGenKey" class="btn-dark">RANDOM</button>
+        </div>
+
+        <div class="row" style="margin-bottom:8px;align-items:center;">
+          <input id="inpNewExp" type="date" />
+          <button id="btnExp7" class="btn-mini">+7D</button>
+          <button id="btnExp30" class="btn-mini">+30D</button>
+          <button id="btnExpForever" class="btn-mini">∞</button>
+        </div>
+
+        <div class="row">
+          <button id="btnCreateKey" class="btn-metal" style="flex:1;">TẠO / LƯU KEY</button>
+          <button id="btnExportJson" class="btn-dark">TẢI keys.json</button>
+        </div>
+
+        <div id="adminStatus" class="status-msg"></div>
+        <div id="adminKeyList" class="key-table"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">Tool lỗi → Báo Admin &amp; load lại trang</div>
+</div>
+
+<script>
+(() => {
+  // === SỬA 2 LINK NÀY THÀNH LINK FILE TRÊN REPO GITHUB CỦA BẠN ===
+  const GITHUB_SCRIPT_URL = "https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO/main/ttan-jong-v36.user.js";
+  const GITHUB_KEYS_JSON_URL = "https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO/main/keys.json";
+
+  const ADMIN_PIN = "2026";
+  const SEED_KEYS = [
+    { key: "TTAN", expiresAt: "2027-01-02", lockedDevice: null },
+    { key: "TTANJONG-VIP", expiresAt: "2026-12-31", lockedDevice: null },
+    { key: "DBUOI", expiresAt: "2026-12-09", lockedDevice: null },
+    { key: "JONG-FOREVER", expiresAt: null, lockedDevice: null }
+  ];
+
+  const STORE_KEYS = "__ttan_portal_keys_v36";
+  const STORE_ACTIVE = "__ttan_portal_active_v36";
+  const STORE_DEV = "__ttan_portal_dev_v36";
+  const STORE_AGREE = "__ttan_portal_agree_v36";
+
+  const $ = id => document.getElementById(id);
+
+  const log = (text, color = "#cbd5e1") => {
+    const line = document.createElement("div");
+    line.style.color = color;
+    line.textContent = text;
+    $("portalLog").appendChild(line);
+    $("portalLog").scrollTop = $("portalLog").scrollHeight;
+  };
+
+  const getDeviceId = () => {
+    let id = localStorage.getItem(STORE_DEV);
+    if (!id) {
+      id = "DEV-" + Math.random().toString(36).slice(2, 8).toUpperCase() + "-" + Date.now().toString(36).slice(-4).toUpperCase();
+      localStorage.setItem(STORE_DEV, id);
+    }
+    return id;
+  };
+
+  const loadKeys = () => {
+    try {
+      const raw = localStorage.getItem(STORE_KEYS);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+      }
+    } catch (_) {}
+    return SEED_KEYS.slice();
+  };
+
+  const saveKeys = list => {
+    localStorage.setItem(STORE_KEYS, JSON.stringify(list));
+  };
+
+  const syncFromGitHub = async (silent = false) => {
+    if (!GITHUB_KEYS_JSON_URL || GITHUB_KEYS_JSON_URL.includes("YOUR_USERNAME")) {
+      if (!silent) log(">> Dùng danh sách key nội bộ (chưa cấu hình link GitHub keys.json).", "#94a3b8");
+      return;
+    }
+    try {
+      const res = await fetch(GITHUB_KEYS_JSON_URL + "?t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const remoteList = Array.isArray(data) ? data : (Array.isArray(data.keys) ? data.keys : []);
+      if (!remoteList.length) return;
+
+      const localList = loadKeys();
+      const localMap = new Map(localList.map(x => [String(x.key).toUpperCase(), x]));
+      const mergedMap = new Map();
+
+      remoteList.forEach(item => {
+        const k = String(item.key || "").trim().toUpperCase();
+        if (!k) return;
+        const localItem = localMap.get(k);
+        mergedMap.set(k, {
+          key: k,
+          expiresAt: item.expiresAt || null,
+          lockedDevice: localItem?.lockedDevice || item.lockedDevice || null
+        });
+      });
+
+      localList.forEach(item => {
+        const k = String(item.key || "").trim().toUpperCase();
+        if (k && !mergedMap.has(k)) mergedMap.set(k, item);
+      });
+
+      saveKeys([...mergedMap.values()]);
+      if (!silent) log(`>> Đồng bộ ${mergedMap.size} key từ GitHub thành công.`, "#f1f5f9");
+      renderAll();
+    } catch (err) {
+      if (!silent) log(">> Không tải được keys.json từ GitHub, dùng dữ liệu máy hiện tại.", "#f87171");
+    }
+  };
+
+  const checkKey = (rawKey, bindDevice = false) => {
+    const code = String(rawKey || "").trim().toUpperCase();
+    if (!code) return { ok: false, msg: "Vui lòng nhập key." };
+
+    const list = loadKeys();
+    const idx = list.findIndex(item => String(item.key).toUpperCase() === code);
+    if (idx === -1) return { ok: false, msg: "Key không tồn tại." };
+
+    const item = list[idx];
+    if (item.expiresAt) {
+      const endTs = new Date(item.expiresAt + "T23:59:59.999").getTime();
+      if (!Number.isNaN(endTs) && Date.now() > endTs) {
+        return { ok: false, msg: `Key đã hết hạn (${item.expiresAt}).` };
+      }
+    }
+
+    const devId = getDeviceId();
+    if (item.lockedDevice && item.lockedDevice !== devId) {
+      return { ok: false, msg: `Key đã khóa cho thiết bị khác (${item.lockedDevice}).` };
+    }
+
+    if (!item.lockedDevice && bindDevice) {
+      list[idx] = { ...item, lockedDevice: devId };
+      saveKeys(list);
+    }
+
+    return {
+      ok: true,
+      key: code,
+      expiresAt: item.expiresAt || null,
+      expText: item.expiresAt ? `HSD: ${item.expiresAt}` : "HSD: Vĩnh viễn"
+    };
+  };
+
+  const dateOffset = days => {
+    const d = new Date(Date.now() + days * 86400000);
+    return d.toISOString().slice(0, 10);
+  };
+
+  let adminUnlocked = false;
+
+  const renderVerify = () => {
+    const agreed = localStorage.getItem(STORE_AGREE) === "1";
+    $("chkAgree").checked = agreed;
+
+    const savedKey = localStorage.getItem(STORE_ACTIVE) || "";
+    const status = savedKey ? checkKey(savedKey, false) : { ok: false };
+
+    if (savedKey && !status.ok) {
+      localStorage.removeItem(STORE_ACTIVE);
+      $("verifyMsg").textContent = status.msg;
+      $("verifyMsg").className = "status-msg err";
+    }
+
+    if (status.ok && agreed) {
+      $("boxVerify").style.display = "none";
+      $("boxActiveCard").style.display = "block";
+      $("activeKeyText").textContent = status.key;
+      $("activeExpText").textContent = `${status.expText} · ${getDeviceId()}`;
+    } else {
+      $("boxVerify").style.display = "block";
+      $("boxActiveCard").style.display = "none";
+    }
+  };
+
+  const renderAdminList = () => {
+    if (!adminUnlocked) return;
+    const list = loadKeys();
+    const devId = getDeviceId();
+    $("adminKeyList").innerHTML = list.map(item => {
+      const k = String(item.key).toUpperCase();
+      const st = checkKey(k, false);
+      const devLabel = item.lockedDevice
+        ? (item.lockedDevice === devId ? "Máy này" : item.lockedDevice)
+        : "Chưa khóa máy";
+      return `
+        <div class="key-row">
+          <div>
+            <div class="key-code">${k}</div>
+            <div class="key-meta">${item.expiresAt ? "HSD: " + item.expiresAt : "Vĩnh viễn"} · ${devLabel} · ${st.ok ? "Hợp lệ" : st.msg}</div>
+          </div>
+          <div class="mini-actions">
+            <button class="btn-mini" data-unlock-dev="${k}">MỞ MÁY</button>
+            <button class="btn-mini" data-del-key="${k}" style="color:#f87171;">XÓA</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    $("adminKeyList").querySelectorAll("[data-unlock-dev]").forEach(btn => {
+      btn.onclick = () => {
+        const target = btn.getAttribute("data-unlock-dev");
+        const next = loadKeys().map(x => x.key === target ? { ...x, lockedDevice: null } : x);
+        saveKeys(next);
+        $("adminStatus").textContent = `Đã mở khóa thiết bị cho key ${target}.`;
+        $("adminStatus").className = "status-msg";
+        renderAdminList();
+        renderVerify();
+      };
+    });
+
+    $("adminKeyList").querySelectorAll("[data-del-key]").forEach(btn => {
+      btn.onclick = () => {
+        const target = btn.getAttribute("data-del-key");
+        const next = loadKeys().filter(x => x.key !== target);
+        saveKeys(next);
+        if (localStorage.getItem(STORE_ACTIVE) === target) localStorage.removeItem(STORE_ACTIVE);
+        $("adminStatus").textContent = `Đã xóa key ${target}.`;
+        $("adminStatus").className = "status-msg";
+        renderAdminList();
+        renderVerify();
+      };
+    });
+  };
+
+  const renderAll = () => {
+    $("lblDevice").textContent = getDeviceId();
+    $("btnDownloadGit").href = GITHUB_SCRIPT_URL;
+    renderVerify();
+    renderAdminList();
+  };
+
+  $("btnCopyGitUrl").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(GITHUB_SCRIPT_URL);
+      log(">> Đã copy link file script trên GitHub.", "#f1f5f9");
+    } catch (_) {
+      log(">> Không copy tự động được link GitHub.", "#f87171");
+    }
+  };
+
+  $("chkAgree").onchange = e => {
+    localStorage.setItem(STORE_AGREE, e.target.checked ? "1" : "0");
+    if (e.target.checked) {
+      $("verifyMsg").textContent = "";
+      $("verifyMsg").className = "status-msg";
+    }
+    renderVerify();
+  };
+
+  $("btnActivateKey").onclick = () => {
+    if (!$("chkAgree").checked) {
+      $("verifyMsg").textContent = "Bạn cần tick đồng ý chịu trách nhiệm trước.";
+      $("verifyMsg").className = "status-msg err";
+      return;
+    }
+    localStorage.setItem(STORE_AGREE, "1");
+    const res = checkKey($("inpUserKey").value, true);
+    if (!res.ok) {
+      $("verifyMsg").textContent = res.msg;
+      $("verifyMsg").className = "status-msg err";
+      log(`>> Kết nối thất bại: ${res.msg}`, "#f87171");
+      return;
+    }
+    localStorage.setItem(STORE_ACTIVE, res.key);
+    $("inpUserKey").value = "";
+    $("verifyMsg").textContent = "";
+    $("verifyMsg").className = "status-msg";
+    log(`>> Đã kết nối key ${res.key} (${res.expText}) trên ${getDeviceId()}.`, "#f1f5f9");
+    renderAll();
+  };
+
+  $("btnSwitchKey").onclick = () => {
+    localStorage.removeItem(STORE_ACTIVE);
+    renderVerify();
+  };
+
+  $("btnToggleGuide").onclick = () => {
+    const body = $("guideContent");
+    body.style.display = body.style.display === "none" ? "block" : "none";
+  };
+
+  $("btnAdminAuth").onclick = () => {
+    if ($("inpAdminPin").value.trim() === ADMIN_PIN) {
+      adminUnlocked = true;
+      $("inpAdminPin").value = "";
+      $("adminGateErr").textContent = "";
+      $("adminGate").style.display = "none";
+      $("adminPanel").style.display = "block";
+      if (!$("inpNewExp").value) $("inpNewExp").value = dateOffset(30);
+      renderAdminList();
+    } else {
+      $("adminGateErr").textContent = "Sai mã PIN Admin.";
+    }
+  };
+
+  $("btnAdminLock").onclick = () => {
+    adminUnlocked = false;
+    $("adminPanel").style.display = "none";
+    $("adminGate").style.display = "block";
+  };
+
+  $("btnGenKey").onclick = () => {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let rand = "";
+    for (let i = 0; i < 6; i++) rand += chars[Math.floor(Math.random() * chars.length)];
+    $("inpNewKey").value = "JONG-" + rand;
+  };
+
+  $("btnExp7").onclick = () => { $("inpNewExp").value = dateOffset(7); };
+  $("btnExp30").onclick = () => { $("inpNewExp").value = dateOffset(30); };
+  $("btnExpForever").onclick = () => { $("inpNewExp").value = ""; };
+
+  $("btnCreateKey").onclick = () => {
+    const k = $("inpNewKey").value.trim().toUpperCase();
+    if (!k) {
+      $("adminStatus").textContent = "Vui lòng nhập tên key hoặc bấm RANDOM.";
+      $("adminStatus").className = "status-msg err";
+      return;
+    }
+    const exp = $("inpNewExp").value.trim() || null;
+    const list = loadKeys();
+    const existing = list.find(x => x.key === k);
+    const updated = {
+      key: k,
+      expiresAt: exp,
+      lockedDevice: existing ? existing.lockedDevice : null
+    };
+    const next = [updated, ...list.filter(x => x.key !== k)];
+    saveKeys(next);
+    $("inpNewKey").value = "";
+    $("adminStatus").textContent = `Đã lưu key ${k} (${exp ? "HSD: " + exp : "Vĩnh viễn"}).`;
+    $("adminStatus").className = "status-msg";
+    log(`>> Admin tạo/cập nhật key ${k}.`, "#f1f5f9");
+    renderAdminList();
+    renderVerify();
+  };
+
+  $("btnExportJson").onclick = () => {
+    const payload = JSON.stringify({
+      updatedAt: new Date().toISOString().slice(0, 10),
+      keys: loadKeys()
+    }, null, 2);
+    const blob = new Blob([payload], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "keys.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    log(">> Đã tải xuống keys.json để đẩy lên GitHub.", "#f1f5f9");
+  };
+
+  $("btnSyncGit").onclick = () => syncFromGitHub(false);
+
+  renderAll();
+  log(">> TTAN JONG Portal sẵn sàng.", "#f1f5f9");
+  syncFromGitHub(true);
+})();
+</script>
+</body>
+</html>
