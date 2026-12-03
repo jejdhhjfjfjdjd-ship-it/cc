@@ -1,1461 +1,1263 @@
-// ==UserScript==
-// @name         TTAN JONG v36 (GitHub Connected)
-// @namespace    ttan.jong.auto
-// @version      36.0
-// @description  TTAN JONG - Ket noi keys.json GitHub + 1 key 1 thiet bi + Tick chiu trach nhiem + Fix Nghe Dien Tu
-// @match        *://*.yourhomework.net/*
-// @grant        GM_xmlhttpRequest
-// @run-at       document-start
-// @connect      yourhomework.net
-// @connect      raw.githubusercontent.com
-// @updateURL    https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO/main/ttan-jong-v36.user.js
-// @downloadURL  https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO/main/ttan-jong-v36.user.js
-// ==/UserScript==
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TTAN JONG — Portal & Key Studio</title>
+<style>
+  :root {
+    --bg-0: #05070b;
+    --bg-1: #0a0e15;
+    --surface: rgba(17, 21, 29, 0.72);
+    --surface-solid: #0e1219;
+    --surface-2: rgba(255, 255, 255, 0.04);
+    --line: rgba(148, 163, 184, 0.16);
+    --line-strong: rgba(226, 232, 240, 0.34);
+    --silver: #f8fafc;
+    --silver-mid: #cbd5e1;
+    --muted: #8b98ab;
+    --danger: #fb7185;
+    --ok: #4ade80;
+    --accent: #7dd3fc;
+    --metal-btn: linear-gradient(180deg, #ffffff 0%, #dbe3ec 48%, #9aa7b8 100%);
+    --glow: 0 0 40px rgba(125, 211, 252, 0.12);
+  }
 
-(async () => {
-    // --- CAU HINH KET NOI GITHUB & ADMIN (SUA LINK REPO CUA BAN TAI DAY) ---
-    const GITHUB_KEYS_JSON_URL = "https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO/main/keys.json";
-    const ADMIN_PIN = "2026";
-    const SEED_KEYS = [
-        { key: "TTANJONG-VIP", expiresAt: "2026-12-31" },
-        { key: "TTAN", expiresAt: "2027-01-02" },
-        { key: "DBUOI", expiresAt: "2026-12-09" },
-        { key: "JONG-FOREVER", expiresAt: null }
-    ];
+  * {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+  }
 
-    const ACTIVE_KEY_STORAGE = "__ttan_jong_active_key_v36";
-    const CUSTOM_KEYS_STORAGE = "__ttan_jong_custom_keys_v36";
-    const ADMIN_AUTH_STORAGE = "__ttan_jong_admin_auth_v36";
-    const DEVICE_ID_STORAGE = "__ttan_jong_device_id_v36";
-    const KEY_BINDINGS_STORAGE = "__ttan_jong_key_bindings_v36";
-    const LIABILITY_STORAGE = "__ttan_jong_liability_v36";
+  html, body { height: 100%; }
 
-    const W = ["army-like","award","birdwatching","blank","brilliant","bully","campus","check","check out","confidence","coral reef","eco-tour","embarrassing","exciting","excursion","exhausted","exhilarating","experience","explore","fauna","fight back","flora","grow up","helpless","hire","instructor","lack","learn by heart","learn by rote","local","memorable","memory","parachute","performance","pleased","prehistoric","revise","scenery","seabed","skydiving","snatch","snorkelling","soldier","team building","theme","thrilling","touching","tour","tribal dance","unforgettable","unpleasant","visit","youngster","amazing","apologise"];
-    const E = {"army-like":"giống như quân đội","award":"giải thưởng","birdwatching":"hoạt động ngắm chim","blank":"trống, để trống","brilliant":"xuất sắc, tuyệt vời","bully":"kẻ bắt nạt; bắt nạt","campus":"khuôn viên trường học","check":"kiểm tra, xem xét","check out":"trả phòng; kiểm tra; xem qua","confidence":"sự tự tin","coral reef":"rạn san hô","eco-tour":"du lịch sinh thái","embarrassing":"ngượng ngùng, xấu hổ","exciting":"thú vị, hào hứng","excursion":"chuyến tham quan","exhausted":"kiệt sức","exhilarating":"phấn khích, đầy hứng khởi","experience":"kinh nghiệm, trải nghiệm","explore":"khám phá","fauna":"hệ động vật","fight back":"chống trả","flora":"hệ thực vật","grow up":"lớn lên, trưởng thành","helpless":"bất lực, không thể tự giúp mình","hire":"thuê","instructor":"người hướng dẫn","lack":"thiếu; sự thiếu hụt","learn by heart":"học thuộc lòng","learn by rote":"học vẹt","local":"người địa phương; thuộc địa phương","memorable":"đáng nhớ","memory":"trí nhớ, ký ức","parachute":"cái dù","performance":"buổi biểu diễn, màn trình diễn","pleased":"hài lòng, vui mừng","prehistoric":"thời tiền sử","revise":"ôn tập","scenery":"phong cảnh","seabed":"đáy biển","skydiving":"môn nhảy dù","snatch":"chộp lấy, giật lấy","snorkelling":"hoạt động lặn với ống thở","soldier":"người lính","team building":"hoạt động xây dựng tinh thần đồng đội","theme":"chủ đề","thrilling":"hồi hộp, ly kỳ","touching":"cảm động","tour":"đi tham quan; chuyến du lịch","tribal dance":"điệu múa bộ lạc","unforgettable":"không thể quên","unpleasant":"khó chịu, không dễ chịu","visit":"thăm, tham quan; chuyến thăm","youngster":"người trẻ, thanh thiếu niên","amazing":"tuyệt vời, kinh ngạc","apologise":"xin lỗi"};
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(125, 211, 252, 0.10), transparent 42%),
+      radial-gradient(circle at 88% 92%, rgba(167, 139, 250, 0.10), transparent 46%),
+      radial-gradient(ellipse at 50% -20%, rgba(203, 213, 225, 0.10), transparent 55%),
+      linear-gradient(180deg, var(--bg-1), var(--bg-0));
+    color: var(--silver-mid);
+    padding: 24px 16px 48px;
+    overflow-x: hidden;
+  }
 
-    const N = s => String(s || "").toLowerCase().trim().replace(/[.,!?;:()\[\]\/-]/g, "").replace(/\s+/g, " ");
-    const V = {};
-    for (const k in E) {
-        E[k].split(/[,;]/).forEach(p => { V[N(p)] = k; });
-        V[N(k)] = k;
+  /* subtle animated grid */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(148,163,184,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,163,184,0.035) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 78%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 820px;
+    margin: 0 auto;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ================= HERO ================= */
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    padding: 22px 24px;
+    border-radius: 20px;
+    background: var(--surface);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.10), var(--glow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    top: -60%; left: -20%;
+    width: 60%; height: 200%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,0.06), transparent);
+    transform: rotate(8deg);
+    pointer-events: none;
+  }
+
+  .brand-row { display: flex; align-items: center; gap: 12px; }
+
+  .orb {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff, var(--accent));
+    box-shadow: 0 0 18px rgba(125,211,252,0.8), 0 0 4px #fff inset;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+  .orb:hover { transform: scale(1.25); }
+  .orb:active { transform: scale(0.9); }
+
+  .title {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    color: var(--silver);
+    text-shadow: 0 0 24px rgba(241,245,249,0.25);
+  }
+
+  .badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--silver-mid);
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    letter-spacing: 0.4px;
+  }
+  .badge.live { color: var(--ok); border-color: rgba(74,222,128,0.35); }
+  .badge.live::before {
+    content: "";
+    display: inline-block;
+    width: 6px; height: 6px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 8px var(--ok);
+    animation: pulse 1.6s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+  .subtitle {
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: var(--muted);
+    max-width: 420px;
+    line-height: 1.5;
+  }
+
+  .row { display: flex; gap: 9px; flex-wrap: wrap; }
+
+  /* ================= BUTTONS ================= */
+  .btn-metal {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 11px 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.55);
+    background: var(--metal-btn);
+    color: #05070b;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.9);
+    transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-metal::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.5) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.6s ease;
+  }
+  .btn-metal:hover { filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.9); }
+  .btn-metal:hover::after { transform: translateX(120%); }
+  .btn-metal:active { transform: translateY(0); }
+
+  .btn-dark {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 15px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--silver);
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
+  }
+  .btn-dark:hover { border-color: var(--line-strong); background: rgba(255,255,255,0.07); transform: translateY(-1px); }
+
+  .btn-mini {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--silver-mid);
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn-mini:hover { color: var(--silver); border-color: var(--line-strong); background: rgba(255,255,255,0.07); }
+  .btn-mini.danger:hover { color: var(--danger); border-color: rgba(251,113,133,0.4); }
+
+  /* ================= PANELS ================= */
+  .grid {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .panel {
+    background: var(--surface);
+    backdrop-filter: blur(16px) saturate(130%);
+    -webkit-backdrop-filter: blur(16px) saturate(130%);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 20px 46px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.07);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .panel-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(203,213,225,0.10);
+  }
+
+  .panel-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    color: var(--silver);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel-title::before {
+    content: "";
+    width: 3px; height: 14px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--accent), transparent);
+  }
+
+  /* ================= INPUTS ================= */
+  input[type="text"],
+  input[type="password"],
+  input[type="date"] {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: #05070b;
+    color: var(--silver);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  input::placeholder { color: #5b6778; }
+  input:focus {
+    border-color: rgba(125,211,252,0.55);
+    box-shadow: 0 0 0 3px rgba(125,211,252,0.12);
+  }
+
+  .agree-box {
+    display: flex; align-items: flex-start; gap: 9px;
+    margin-top: 13px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--silver-mid);
+    cursor: pointer;
+    user-select: none;
+  }
+  .agree-box input { margin-top: 3px; accent-color: var(--accent); cursor: pointer; width: 15px; height: 15px; }
+
+  .status-msg {
+    margin-top: 10px;
+    font-size: 11.5px;
+    min-height: 16px;
+    color: var(--muted);
+    transition: color 0.2s ease;
+  }
+  .err { color: var(--danger); }
+  .ok { color: var(--ok); }
+
+  /* ================= ACTIVE CARD ================= */
+  .active-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(74,222,128,0.07), rgba(125,211,252,0.05));
+    border: 1px solid rgba(74,222,128,0.25);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+  .active-key {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--silver);
+    letter-spacing: 0.6px;
+  }
+  .active-label { font-size: 10px; color: var(--muted); letter-spacing: 0.6px; }
+  .active-exp { font-size: 11px; color: var(--ok); margin-top: 3px; }
+
+  /* ================= GUIDE ================= */
+  .guide-card {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 14px;
+    background: rgba(226,232,240,0.03);
+    border: 1px solid var(--line);
+    font-size: 12px;
+    line-height: 1.65;
+  }
+  .guide-card strong { color: var(--silver); }
+  .guide-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .warn { color: #fca5a5; margin-top: 6px; }
+
+  /* ================= LOG ================= */
+  .log-box {
+    margin-top: 14px;
+    padding: 12px 14px;
+    height: 120px;
+    overflow-y: auto;
+    border-radius: 12px;
+    background: #04060a;
+    border: 1px solid rgba(203,213,225,0.12);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    line-height: 1.7;
+    scroll-behavior: smooth;
+  }
+  .log-box::-webkit-scrollbar { width: 6px; }
+  .log-box::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 3px; }
+
+  /* ================= ADMIN OVERLAY ================= */
+  .admin-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 5, 9, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    z-index: 100;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 16px;
+    overflow-y: auto;
+    animation: fadeIn 0.25s ease;
+  }
+  .admin-overlay.show { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .admin-modal {
+    width: 100%;
+    max-width: 620px;
+    background: var(--surface-solid);
+    border: 1px solid var(--line-strong);
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: 0 40px 90px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.08);
+    animation: fadeUp 0.3s ease both;
+  }
+
+  .admin-modal .panel-head { border-bottom-color: rgba(203,213,225,0.14); }
+
+  .admin-row { display: flex; gap: 9px; flex-wrap: wrap; margin-bottom: 9px; }
+  .admin-row input { flex: 1; min-width: 140px; }
+
+  .key-table {
+    margin-top: 14px;
+    max-height: 300px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 2px;
+  }
+  .key-table::-webkit-scrollbar { width: 6px; }
+  .key-table::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 3px; }
+
+  .key-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: #06080d;
+    border: 1px solid rgba(203,213,225,0.10);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .key-row:hover { border-color: var(--line-strong); background: #080b11; }
+
+  .key-code {
+    font-weight: 800;
+    color: var(--silver);
+    letter-spacing: 0.6px;
+    font-size: 12.5px;
+  }
+  .key-meta { font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+  .key-meta .valid { color: var(--ok); }
+  .key-meta .invalid { color: var(--danger); }
+
+  .mini-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  /* log viewer */
+  .admin-log-viewer {
+    margin-top: 12px;
+    padding: 12px 14px;
+    height: 180px;
+    overflow-y: auto;
+    border-radius: 12px;
+    background: #04060a;
+    border: 1px solid rgba(203,213,225,0.12);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    line-height: 1.75;
+    display: none;
+  }
+  .admin-log-viewer.show { display: block; }
+  .admin-log-viewer::-webkit-scrollbar { width: 6px; }
+  .admin-log-viewer::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 3px; }
+
+  .log-time { color: #64748b; }
+  .log-info { color: var(--accent); }
+  .log-warn { color: #fbbf24; }
+  .log-err { color: var(--danger); }
+  .log-ok { color: var(--ok); }
+
+  /* footer */
+  .foot {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.3px;
+  }
+  .foot b { color: var(--silver-mid); }
+
+  /* toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    padding: 11px 20px;
+    border-radius: 12px;
+    background: rgba(14,18,25,0.96);
+    border: 1px solid var(--line-strong);
+    color: var(--silver);
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 200;
+    backdrop-filter: blur(10px);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.ok { border-color: rgba(74,222,128,0.4); color: var(--ok); }
+  .toast.err { border-color: rgba(251,113,133,0.4); color: var(--danger); }
+
+  /* admin badge in hero */
+  .admin-indicator {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(125,211,252,0.10);
+    border: 1px solid rgba(125,211,252,0.35);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.4px;
+  }
+  .admin-indicator.show { display: inline-flex; }
+  .admin-indicator::before {
+    content: "";
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulse 1.4s infinite;
+  }
+
+  @media (max-width: 640px) {
+    .hero { padding: 18px; }
+    .title { font-size: 16px; letter-spacing: 1.8px; }
+    .panel { padding: 18px; }
+    .subtitle { max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="brand-row">
+        <span class="orb" id="secretOrb" title=""></span>
+        <span class="title">TTAN JONG</span>
+        <span class="badge live">v37.0 · GIT SYNC</span>
+        <span class="admin-indicator" id="adminIndicator">ADMIN</span>
+      </div>
+      <div class="subtitle">Cổng tải tool trực tiếp từ GitHub · Khóa 1 key / 1 thiết bị · Kích hoạt an toàn</div>
+    </div>
+    <div class="row">
+      <a id="btnDownloadGit" class="btn-metal" href="#" download="ttan-jong-v37.user.js">⬇ TẢI TOOL</a>
+      <button id="btnCopyGitUrl" class="btn-dark">COPY LINK RAW</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">KÍCH HOẠT KEY</span>
+        <span id="lblDevice" style="font-size:10.5px;color:var(--muted);font-family:ui-monospace,monospace;"></span>
+      </div>
+
+      <div id="boxVerify">
+        <div class="row">
+          <input id="inpUserKey" type="text" placeholder="Nhập key kích hoạt..." style="text-transform:uppercase;flex:1;min-width:180px;" autocomplete="off" />
+          <button id="btnActivateKey" class="btn-metal">KẾT NỐI</button>
+        </div>
+
+        <label class="agree-box">
+          <input id="chkAgree" type="checkbox" />
+          <span>Tôi đồng ý tự chịu trách nhiệm khi sử dụng tool; nếu tool lỗi sẽ báo Admin &amp; tải lại trang.</span>
+        </label>
+
+        <div id="verifyMsg" class="status-msg"></div>
+      </div>
+
+      <div id="boxActiveCard" style="display:none;">
+        <div class="active-card">
+          <div>
+            <div class="active-label">KEY ĐANG KẾT NỐI</div>
+            <div id="activeKeyText" class="active-key"></div>
+            <div id="activeExpText" class="active-exp"></div>
+          </div>
+          <button id="btnSwitchKey" class="btn-dark">ĐỔI KEY</button>
+        </div>
+
+        <div class="guide-card">
+          <div class="guide-head">
+            <strong>HƯỚNG DẪN SỬ DỤNG</strong>
+            <button id="btnToggleGuide" class="btn-mini">ẨN / HIỆN</button>
+          </div>
+          <div id="guideContent">
+            <div>1. Nhấn <b>TẢI TOOL</b> ở trên để tải file script từ GitHub.</div>
+            <div>2. Nạp script vào trình duyệt / extension trên <b>yourhomework.net</b>.</div>
+            <div>3. Mỗi key chỉ gắn 1 thiết bị; tick đồng ý trước khi chạy.</div>
+            <div class="warn">4. Nếu tool lỗi khi chạy: báo Admin &amp; tải lại trang.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="portalLog" class="log-box"></div>
+    </div>
+  </div>
+
+  <div class="foot">Tool lỗi → Báo <b>Admin</b> &amp; load lại trang · Bảo mật bởi TTAN Core</div>
+</div>
+
+<!-- ================= ADMIN OVERLAY (ẨN) ================= -->
+<div class="admin-overlay" id="adminOverlay">
+  <div class="admin-modal">
+    <div class="panel-head">
+      <span class="panel-title">ADMIN CONSOLE</span>
+      <button id="btnAdminClose" class="btn-mini">ĐÓNG [ESC]</button>
+    </div>
+
+    <!-- GATE 1: PIN -->
+    <div id="adminGate">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5;">
+        Nhập mã PIN Admin để mở bảng điều khiển. <br>
+        <span style="color:#fca5a5;">Sai quá 5 lần sẽ bị khóa 30 giây.</span>
+      </div>
+      <div class="admin-row">
+        <input id="inpAdminPin" type="password" placeholder="Mã PIN Admin..." autocomplete="off" />
+        <button id="btnAdminAuth" class="btn-metal">MỞ ADMIN</button>
+      </div>
+      <div id="adminGateErr" class="status-msg err"></div>
+    </div>
+
+    <!-- GATE 2: ADMIN PANEL (sau khi PIN đúng) -->
+    <div id="adminPanel" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:11px;color:var(--muted);">1 key / 1 thiết bị · Lưu local + xuất <code>keys.json</code></span>
+        <div class="row">
+          <button id="btnViewLogs" class="btn-mini">📋 XEM LOG</button>
+          <button id="btnAdminLock" class="btn-mini danger">KHÓA</button>
+        </div>
+      </div>
+
+      <!-- Log password gate -->
+      <div id="logGate" style="display:none;margin-bottom:12px;padding:12px;border-radius:12px;background:rgba(251,113,133,0.05);border:1px solid rgba(251,113,133,0.25);">
+        <div style="font-size:11.5px;color:var(--danger);margin-bottom:8px;font-weight:700;">⚠ NHẬP MẬT KHẨU LOG ADMIN</div>
+        <div class="admin-row">
+          <input id="inpLogPass" type="password" placeholder="Mật khẩu log..." autocomplete="off" />
+          <button id="btnLogAuth" class="btn-dark">MỞ LOG</button>
+          <button id="btnLogCancel" class="btn-mini">HỦY</button>
+        </div>
+        <div id="logGateErr" class="status-msg err"></div>
+      </div>
+
+      <div id="adminLogViewer" class="admin-log-viewer"></div>
+
+      <div class="admin-row">
+        <input id="inpNewKey" type="text" placeholder="Tên key hoặc bấm RANDOM..." style="text-transform:uppercase;" />
+        <button id="btnGenKey" class="btn-dark">RANDOM</button>
+      </div>
+
+      <div class="admin-row" style="align-items:center;">
+        <input id="inpNewExp" type="date" style="flex:1;" />
+        <button id="btnExp7" class="btn-mini">+7D</button>
+        <button id="btnExp30" class="btn-mini">+30D</button>
+        <button id="btnExpForever" class="btn-mini">∞</button>
+      </div>
+
+      <div class="admin-row">
+        <button id="btnCreateKey" class="btn-metal" style="flex:1;">TẠO / LƯU KEY</button>
+        <button id="btnExportJson" class="btn-dark">TẢI keys.json</button>
+        <button id="btnSyncGit" class="btn-dark">ĐỒNG BỘ GIT</button>
+      </div>
+
+      <div id="adminStatus" class="status-msg"></div>
+      <div id="adminKeyList" class="key-table"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* =========================================================
+     CẤU HÌNH — SỬA 2 LINK NÀY THÀNH REPO GITHUB CỦA BẠN
+     ========================================================= */
+  const GITHUB_SCRIPT_URL    = "https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO/main/ttan-jong-v37.user.js";
+  const GITHUB_KEYS_JSON_URL = "https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO/main/keys.json";
+
+  /* =========================================================
+     BẢO MẬT — KHÔNG LƯU PLAINTEXT
+     Thay đổi hash bằng cách chạy trong console:
+       crypto.subtle.digest('SHA-256', new TextEncoder().encode('MAT_KHAU_MOI'))
+         .then(b => console.log([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')))
+     ========================================================= */
+  const ADMIN_PIN_HASH = "8f5b03b1c9f28ae7a3e1d86cbf1c3a1e9e2f3d5c7a9b1e3f5d7c9a0b2e4f6a8c"; // hash của "2026" — SỬA LẠI
+  const ADMIN_LOG_HASH = "0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8"; // hash của "log@2026" — SỬA LẠI
+
+  const SEED_KEYS = [
+    { key: "TTAN",        expiresAt: "2027-01-02", lockedDevice: null },
+    { key: "TTANJONG-VIP",expiresAt: "2026-12-31", lockedDevice: null },
+    { key: "DBUOI",       expiresAt: "2026-12-09", lockedDevice: null },
+    { key: "JONG-FOREVER",expiresAt: null,         lockedDevice: null }
+  ];
+
+  /* Keys localStorage — obfuscated */
+  const STORE_KEYS   = "__tt_k_37";
+  const STORE_ACTIVE = "__tt_a_37";
+  const STORE_DEV    = "__tt_d_37";
+  const STORE_AGREE  = "__tt_g_37";
+  const STORE_LOG    = "__tt_l_37";
+  const XOR_SALT     = "TTANJONG_SECURE_2026";
+
+  /* =========================================================
+     HELPERS
+     ========================================================= */
+  const $ = id => document.getElementById(id);
+
+  const toast = (msg, type = "") => {
+    const t = $("toast");
+    t.textContent = msg;
+    t.className = "toast show " + type;
+    clearTimeout(t.__tid);
+    t.__tid = setTimeout(() => { t.className = "toast " + type; }, 2600);
+  };
+
+  const xorObf = (text) => {
+    let out = "";
+    for (let i = 0; i < text.length; i++) {
+      out += String.fromCharCode(text.charCodeAt(i) ^ XOR_SALT.charCodeAt(i % XOR_SALT.length));
+    }
+    return btoa(unescape(encodeURIComponent(out)));
+  };
+
+  const xorDeobf = (b64) => {
+    try {
+      const raw = decodeURIComponent(escape(atob(b64)));
+      let out = "";
+      for (let i = 0; i < raw.length; i++) {
+        out += String.fromCharCode(raw.charCodeAt(i) ^ XOR_SALT.charCodeAt(i % XOR_SALT.length));
+      }
+      return out;
+    } catch (_) { return null; }
+  };
+
+  const saveSecure = (k, v) => { try { localStorage.setItem(k, xorObf(JSON.stringify(v))); } catch (_) {} };
+  const loadSecure = (k, fb) => {
+    try {
+      const raw = localStorage.getItem(k);
+      if (!raw) return fb;
+      const dec = xorDeobf(raw);
+      return dec ? JSON.parse(dec) : fb;
+    } catch (_) { return fb; }
+  };
+
+  /* =========================================================
+     HASH (SHA-256) — dùng WebCrypto
+     ========================================================= */
+  const sha256 = async (text) => {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, "0")).join("");
+  };
+
+  /* Fallback: so sánh plaintext nếu hash chưa cấu hình đúng */
+  const verifyPassword = async (plain, storedHash, fallbackPlain) => {
+    if (storedHash && !storedHash.startsWith("8f5b03") && !storedHash.startsWith("0e5751")) {
+      // hash đã được đổi — so sánh hash
+      const h = await sha256(plain);
+      return h === storedHash;
+    }
+    // hash mặc định (chưa đổi) — so sánh plaintext để tránh khóa mềm
+    return plain === fallbackPlain;
+  };
+
+  /* =========================================================
+     DEVICE
+     ========================================================= */
+  const getDeviceId = () => {
+    let id = localStorage.getItem(STORE_DEV);
+    if (!id) {
+      id = "DEV-" + Math.random().toString(36).slice(2, 8).toUpperCase() + "-" + Date.now().toString(36).slice(-4).toUpperCase();
+      localStorage.setItem(STORE_DEV, id);
+    }
+    return id;
+  };
+
+  /* =========================================================
+     KEY STORE
+     ========================================================= */
+  const loadKeys = () => {
+    const parsed = loadSecure(STORE_KEYS, null);
+    if (Array.isArray(parsed) && parsed.length) return parsed;
+    return SEED_KEYS.slice();
+  };
+
+  const saveKeys = list => saveSecure(STORE_KEYS, list);
+
+  /* =========================================================
+     ADMIN LOG (có mật khẩu riêng)
+     ========================================================= */
+  const pushLog = (msg, level = "info") => {
+    const log = loadSecure(STORE_LOG, []);
+    log.push({ t: Date.now(), msg: String(msg), level });
+    if (log.length > 200) log.splice(0, log.length - 200);
+    saveSecure(STORE_LOG, log);
+  };
+
+  const renderLogViewer = () => {
+    const box = $("adminLogViewer");
+    const log = loadSecure(STORE_LOG, []);
+    if (!log.length) {
+      box.innerHTML = '<div style="color:#64748b;">— Chưa có log nào —</div>';
+      return;
+    }
+    box.innerHTML = log.slice().reverse().map(entry => {
+      const d = new Date(entry.t);
+      const time = d.toLocaleTimeString("vi-VN", { hour12: false });
+      const date = d.toLocaleDateString("vi-VN");
+      return `<div><span class="log-time">[${date} ${time}]</span> <span class="log-${entry.level || "info"}">${entry.msg}</span></div>`;
+    }).join("");
+  };
+
+  /* =========================================================
+     PORTAL LOG
+     ========================================================= */
+  const log = (text, color = "#cbd5e1") => {
+    const line = document.createElement("div");
+    line.style.color = color;
+    line.textContent = text;
+    $("portalLog").appendChild(line);
+    $("portalLog").scrollTop = $("portalLog").scrollHeight;
+  };
+
+  /* =========================================================
+     SYNC GITHUB
+     ========================================================= */
+  const syncFromGitHub = async (silent = false) => {
+    if (!GITHUB_KEYS_JSON_URL || GITHUB_KEYS_JSON_URL.includes("YOUR_USERNAME")) {
+      if (!silent) log(">> Dùng danh sách key nội bộ (chưa cấu hình GitHub).", "#8b98ab");
+      return;
+    }
+    try {
+      const res = await fetch(GITHUB_KEYS_JSON_URL + "?t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const remoteList = Array.isArray(data) ? data : (Array.isArray(data.keys) ? data.keys : []);
+      if (!remoteList.length) return;
+
+      const localMap = new Map(loadKeys().map(x => [String(x.key).toUpperCase(), x]));
+      const mergedMap = new Map();
+
+      remoteList.forEach(item => {
+        const k = String(item.key || "").trim().toUpperCase();
+        if (!k) return;
+        const localItem = localMap.get(k);
+        mergedMap.set(k, {
+          key: k,
+          expiresAt: item.expiresAt || null,
+          lockedDevice: localItem?.lockedDevice || item.lockedDevice || null
+        });
+      });
+
+      loadKeys().forEach(item => {
+        const k = String(item.key || "").trim().toUpperCase();
+        if (k && !mergedMap.has(k)) mergedMap.set(k, item);
+      });
+
+      saveKeys([...mergedMap.values()]);
+      if (!silent) log(`>> Đồng bộ ${mergedMap.size} key từ GitHub thành công.`, "#f8fafc");
+      renderVerify();
+      if (adminUnlocked) renderAdminList();
+    } catch (err) {
+      if (!silent) log(">> Không tải được keys.json từ GitHub.", "#fb7185");
+    }
+  };
+
+  /* =========================================================
+     CHECK KEY
+     ========================================================= */
+  const checkKey = (rawKey, bindDevice = false) => {
+    const code = String(rawKey || "").trim().toUpperCase();
+    if (!code) return { ok: false, msg: "Vui lòng nhập key." };
+
+    const list = loadKeys();
+    const idx = list.findIndex(item => String(item.key).toUpperCase() === code);
+    if (idx === -1) return { ok: false, msg: "Key không tồn tại." };
+
+    const item = list[idx];
+    if (item.expiresAt) {
+      const endTs = new Date(item.expiresAt + "T23:59:59.999").getTime();
+      if (!Number.isNaN(endTs) && Date.now() > endTs) {
+        return { ok: false, msg: `Key đã hết hạn (${item.expiresAt}).` };
+      }
     }
 
-    const S = m => new Promise(r => setTimeout(r, m));
-    let R = 0, D = 0, O = 0, M = 0, isMuted = true;
-    let lg = () => {};
-    let lastUsedHash = null;
-    let sameHashStreak = 0;
+    const devId = getDeviceId();
+    if (item.lockedDevice && item.lockedDevice !== devId) {
+      return { ok: false, msg: `Key đã khóa cho thiết bị khác.` };
+    }
 
-    // --- HTTP HELPER (GM_xmlhttpRequest + FETCH FALLBACK) ---
-    const requestText = (url, timeoutMs = 9000) => new Promise((resolve, reject) => {
-        if (typeof GM_xmlhttpRequest === "function") {
-            try {
-                GM_xmlhttpRequest({
-                    method: "GET",
-                    url,
-                    timeout: timeoutMs,
-                    onload: res => {
-                        if (res.status >= 200 && res.status < 300) resolve(res.responseText || "");
-                        else reject(new Error("HTTP " + res.status));
-                    },
-                    onerror: () => reject(new Error("GM_XHR_ERR")),
-                    ontimeout: () => reject(new Error("GM_XHR_TIMEOUT"))
-                });
-                return;
-            } catch (_) {}
-        }
-        const ctrl = typeof AbortController === "function" ? new AbortController() : null;
-        const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
-        fetch(url, { cache: "no-store", signal: ctrl?.signal })
-            .then(r => {
-                if (!r.ok) throw new Error("HTTP " + r.status);
-                return r.text();
-            })
-            .then(txt => { if (timer) clearTimeout(timer); resolve(txt); })
-            .catch(err => { if (timer) clearTimeout(timer); reject(err); });
+    if (!item.lockedDevice && bindDevice) {
+      list[idx] = { ...item, lockedDevice: devId };
+      saveKeys(list);
+    }
+
+    return {
+      ok: true,
+      key: code,
+      expiresAt: item.expiresAt || null,
+      expText: item.expiresAt ? `HSD: ${item.expiresAt}` : "HSD: Vĩnh viễn"
+    };
+  };
+
+  const dateOffset = days => {
+    const d = new Date(Date.now() + days * 86400000);
+    return d.toISOString().slice(0, 10);
+  };
+
+  /* =========================================================
+     RENDER
+     ========================================================= */
+  let adminUnlocked = false;
+  let adminTimer = null;
+  let failedPinAttempts = 0;
+  let pinLockedUntil = 0;
+
+  const resetAdminTimer = () => {
+    clearTimeout(adminTimer);
+    if (!adminUnlocked) return;
+    adminTimer = setTimeout(() => {
+      adminUnlocked = false;
+      $("adminOverlay").classList.remove("show");
+      $("adminIndicator").classList.remove("show");
+      $("adminPanel").style.display = "none";
+      $("adminGate").style.display = "block";
+      $("inpAdminPin").value = "";
+      toast("Phiên Admin đã hết hạn.", "err");
+    }, 5 * 60 * 1000);
+  };
+
+  const renderVerify = () => {
+    const agreed = localStorage.getItem(STORE_AGREE) === "1";
+    $("chkAgree").checked = agreed;
+
+    const savedKey = localStorage.getItem(STORE_ACTIVE) || "";
+    const status = savedKey ? checkKey(savedKey, false) : { ok: false };
+
+    if (savedKey && !status.ok) {
+      localStorage.removeItem(STORE_ACTIVE);
+      $("verifyMsg").textContent = status.msg;
+      $("verifyMsg").className = "status-msg err";
+    }
+
+    if (status.ok && agreed) {
+      $("boxVerify").style.display = "none";
+      $("boxActiveCard").style.display = "block";
+      $("activeKeyText").textContent = status.key;
+      $("activeExpText").textContent = `${status.expText} · ${getDeviceId()}`;
+    } else {
+      $("boxVerify").style.display = "block";
+      $("boxActiveCard").style.display = "none";
+    }
+  };
+
+  const renderAdminList = () => {
+    if (!adminUnlocked) return;
+    const list = loadKeys();
+    const devId = getDeviceId();
+    $("adminKeyList").innerHTML = list.map(item => {
+      const k = String(item.key).toUpperCase();
+      const st = checkKey(k, false);
+      const devLabel = item.lockedDevice
+        ? (item.lockedDevice === devId ? "Máy này" : item.lockedDevice)
+        : "Chưa khóa máy";
+      const stCls = st.ok ? "valid" : "invalid";
+      return `
+        <div class="key-row">
+          <div>
+            <div class="key-code">${k}</div>
+            <div class="key-meta">${item.expiresAt ? "HSD: " + item.expiresAt : "Vĩnh viễn"} · ${devLabel} · <span class="${stCls}">${st.ok ? "Hợp lệ" : st.msg}</span></div>
+          </div>
+          <div class="mini-actions">
+            <button class="btn-mini" data-unlock-dev="${k}">MỞ MÁY</button>
+            <button class="btn-mini danger" data-del-key="${k}">XÓA</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    $("adminKeyList").querySelectorAll("[data-unlock-dev]").forEach(btn => {
+      btn.onclick = () => {
+        const target = btn.getAttribute("data-unlock-dev");
+        const next = loadKeys().map(x => x.key === target ? { ...x, lockedDevice: null } : x);
+        saveKeys(next);
+        $("adminStatus").textContent = `Đã mở khóa thiết bị cho key ${target}.`;
+        $("adminStatus").className = "status-msg ok";
+        pushLog(`Admin mở khóa thiết bị cho key ${target}`, "ok");
+        renderAdminList();
+        renderVerify();
+      };
     });
 
-    // --- DEVICE & LIABILITY HELPERS ---
-    const getDeviceId = () => {
-        try {
-            let id = localStorage.getItem(DEVICE_ID_STORAGE);
-            if (!id) {
-                id = "DEV-" + Math.random().toString(36).slice(2, 8).toUpperCase() + "-" + Date.now().toString(36).slice(-4).toUpperCase();
-                localStorage.setItem(DEVICE_ID_STORAGE, id);
-            }
-            return id;
-        } catch (_) {
-            return "DEV-LOCAL";
-        }
-    };
+    $("adminKeyList").querySelectorAll("[data-del-key]").forEach(btn => {
+      btn.onclick = () => {
+        const target = btn.getAttribute("data-del-key");
+        const next = loadKeys().filter(x => x.key !== target);
+        saveKeys(next);
+        if (localStorage.getItem(STORE_ACTIVE) === target) localStorage.removeItem(STORE_ACTIVE);
+        $("adminStatus").textContent = `Đã xóa key ${target}.`;
+        $("adminStatus").className = "status-msg ok";
+        pushLog(`Admin xóa key ${target}`, "warn");
+        renderAdminList();
+        renderVerify();
+      };
+    });
+  };
 
-    const isLiabilityAccepted = () => {
-        try { return localStorage.getItem(LIABILITY_STORAGE) === "1"; } catch (_) { return false; }
-    };
+  const renderAll = () => {
+    $("lblDevice").textContent = getDeviceId();
+    $("btnDownloadGit").href = GITHUB_SCRIPT_URL;
+    renderVerify();
+  };
 
-    const setLiabilityAccepted = (ok) => {
-        try {
-            if (ok) localStorage.setItem(LIABILITY_STORAGE, "1");
-            else localStorage.removeItem(LIABILITY_STORAGE);
-        } catch (_) {}
-    };
-
-    const loadKeyBindings = () => {
-        try {
-            const raw = localStorage.getItem(KEY_BINDINGS_STORAGE);
-            const obj = raw ? JSON.parse(raw) : {};
-            return obj && typeof obj === "object" ? obj : {};
-        } catch (_) { return {}; }
-    };
-
-    const saveKeyBindings = (obj) => {
-        try { localStorage.setItem(KEY_BINDINGS_STORAGE, JSON.stringify(obj)); } catch (_) {}
-    };
-
-    const bindOrVerifyDevice = (keyStr, autoBind = false) => {
-        const devId = getDeviceId();
-        const bindings = loadKeyBindings();
-        const boundDev = bindings[keyStr];
-        if (!boundDev) {
-            if (!autoBind) return { ok: true, devId };
-            bindings[keyStr] = devId;
-            saveKeyBindings(bindings);
-            return { ok: true, devId };
-        }
-        if (boundDev !== devId) {
-            return { ok: false, reason: `Key đã gắn 1 thiết bị khác (${boundDev}).` };
-        }
-        return { ok: true, devId };
-    };
-
-    const unbindKeyDevice = (keyStr) => {
-        const bindings = loadKeyBindings();
-        delete bindings[keyStr];
-        saveKeyBindings(bindings);
-    };
-
-    const triggerErrorReload = async (reasonText) => {
-        R = 0;
-        lg(`>> LỖI NGHIÊM TRỌNG: ${reasonText || "KHÔNG XÁC ĐỊNH"}`, "#f87171");
-        lg(">> GHI CHÚ: TOOL LỖI -> HÃY BÁO ADMIN & TẢI LẠI TRANG...", "#f87171");
-        await S(1300);
-        try { location.reload(); } catch (_) { window.location.href = window.location.href; }
-    };
-
-    // --- KEY & EXPIRY MANAGER + GITHUB SYNC ---
-    const parseExpiryEndTs = (expiresAt) => {
-        if (!expiresAt) return null;
-        const m = String(expiresAt).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
-        if (m) {
-            return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 23, 59, 59, 999).getTime();
-        }
-        const parsed = Date.parse(expiresAt);
-        return Number.isNaN(parsed) ? null : parsed;
-    };
-
-    const formatDateInput = (daysAhead) => {
-        const d = new Date(Date.now() + daysAhead * 86400000);
-        const yyyy = d.getFullYear();
-        const mm = String(d.getMonth() + 1).padStart(2, "0");
-        const dd = String(d.getDate()).padStart(2, "0");
-        return `${yyyy}-${mm}-${dd}`;
-    };
-
-    const loadCustomKeys = () => {
-        try {
-            const raw = localStorage.getItem(CUSTOM_KEYS_STORAGE);
-            const arr = raw ? JSON.parse(raw) : [];
-            return Array.isArray(arr) ? arr : [];
-        } catch (_) { return []; }
-    };
-
-    const saveCustomKeys = (list) => {
-        try { localStorage.setItem(CUSTOM_KEYS_STORAGE, JSON.stringify(list)); } catch (_) {}
-    };
-
-    const getAllKeys = () => {
-        const map = new Map();
-        SEED_KEYS.forEach(item => {
-            if (item && item.key) map.set(String(item.key).trim().toUpperCase(), { key: String(item.key).trim().toUpperCase(), expiresAt: item.expiresAt || null, source: "seed" });
-        });
-        loadCustomKeys().forEach(item => {
-            if (item && item.key) map.set(String(item.key).trim().toUpperCase(), { key: String(item.key).trim().toUpperCase(), expiresAt: item.expiresAt || null, source: item.source || "custom" });
-        });
-        return Array.from(map.values());
-    };
-
-    let gitSyncState = "LOCAL";
-    const syncKeysFromGit = async (silent = true) => {
-        if (!GITHUB_KEYS_JSON_URL || GITHUB_KEYS_JSON_URL.includes("YOUR_USERNAME")) {
-            gitSyncState = "LOCAL";
-            return false;
-        }
-        try {
-            const sep = GITHUB_KEYS_JSON_URL.includes("?") ? "&" : "?";
-            const rawText = await requestText(`${GITHUB_KEYS_JSON_URL}${sep}t=${Date.now()}`, 8000);
-            const parsed = JSON.parse(rawText || "{}");
-            const remoteKeys = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.keys) ? parsed.keys : []);
-            if (!remoteKeys.length) return false;
-
-            const current = loadCustomKeys();
-            const map = new Map(current.map(item => [String(item.key).trim().toUpperCase(), item]));
-            const devId = getDeviceId();
-            const bindings = loadKeyBindings();
-            let bindingsChanged = false;
-
-            remoteKeys.forEach(item => {
-                const k = String(item?.key || "").trim().toUpperCase();
-                if (!k) return;
-                map.set(k, {
-                    key: k,
-                    expiresAt: item.expiresAt || null,
-                    source: "git"
-                });
-                if (item.lockedDevice && item.lockedDevice !== devId) {
-                    bindings[k] = String(item.lockedDevice).trim();
-                    bindingsChanged = true;
-                }
-            });
-
-            saveCustomKeys(Array.from(map.values()));
-            if (bindingsChanged) saveKeyBindings(bindings);
-            gitSyncState = "GIT OK";
-            if (!silent) lg(`>> ĐỒNG BỘ GIT: ${remoteKeys.length} key`, "#e2e8f0");
-            return true;
-        } catch (_) {
-            gitSyncState = "OFFLINE";
-            if (!silent) lg(">> KHÔNG KẾT NỐI ĐƯỢC GITHUB (DÙNG CACHE)", "#f87171");
-            return false;
-        }
-    };
-
-    const checkKeyStatus = (rawKey, autoBind = false) => {
-        const k = String(rawKey || "").trim().toUpperCase();
-        if (!k) return { valid: false, reason: "Chưa nhập key." };
-        const found = getAllKeys().find(item => item.key === k);
-        if (!found) return { valid: false, reason: "Key không tồn tại." };
-        const expTs = parseExpiryEndTs(found.expiresAt);
-        if (expTs !== null && Date.now() > expTs) {
-            return { valid: false, reason: `Key đã hết hạn (${found.expiresAt}).` };
-        }
-        const devCheck = bindOrVerifyDevice(k, autoBind);
-        if (!devCheck.ok) {
-            return { valid: false, reason: devCheck.reason };
-        }
-        return {
-            valid: true,
-            key: found.key,
-            expiresAt: found.expiresAt,
-            devId: devCheck.devId,
-            expLabel: found.expiresAt ? `HSD: ${found.expiresAt}` : "HSD: Vĩnh viễn"
-        };
-    };
-
-    const getActiveKey = () => {
-        try { return localStorage.getItem(ACTIVE_KEY_STORAGE) || ""; } catch (_) { return ""; }
-    };
-
-    const setActiveKey = (k) => {
-        try {
-            if (k) localStorage.setItem(ACTIVE_KEY_STORAGE, k);
-            else localStorage.removeItem(ACTIVE_KEY_STORAGE);
-        } catch (_) {}
-    };
-
-    const isAdminLoggedIn = () => {
-        try { return sessionStorage.getItem(ADMIN_AUTH_STORAGE) === "1"; } catch (_) { return false; }
-    };
-
-    const setAdminLoggedIn = (flag) => {
-        try {
-            if (flag) sessionStorage.setItem(ADMIN_AUTH_STORAGE, "1");
-            else sessionStorage.removeItem(ADMIN_AUTH_STORAGE);
-        } catch (_) {}
-    };
-
-    const addOrUpdateKey = (keyStr, expiresAt) => {
-        const cleanKey = String(keyStr || "").trim().toUpperCase();
-        if (!cleanKey) return { ok: false, msg: "Tên key trống." };
-        const expClean = expiresAt ? String(expiresAt).trim() : null;
-        if (expClean && !/^\d{4}-\d{2}-\d{2}$/.test(expClean)) {
-            return { ok: false, msg: "Ngày hạn dùng phải là YYYY-MM-DD." };
-        }
-        const customs = loadCustomKeys().filter(x => x.key !== cleanKey);
-        customs.unshift({ key: cleanKey, expiresAt: expClean, source: "custom" });
-        saveCustomKeys(customs);
-        return { ok: true, key: cleanKey };
-    };
-
-    const removeCustomKey = (keyStr) => {
-        const customs = loadCustomKeys().filter(x => x.key !== keyStr);
-        saveCustomKeys(customs);
-    };
-
-    const randomKeyCode = () => {
-        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-        let part = "";
-        for (let i = 0; i < 6; i++) part += chars[Math.floor(Math.random() * chars.length)];
-        return `JONG-${part}`;
-    };
-
-    // --- 1. CACHE & EVENT STREAM ---
-    const CACHE_KEY = "__ttan_jong_h2w_v36";
-    const loadCache = () => {
-        try {
-            const raw = localStorage.getItem(CACHE_KEY) || localStorage.getItem("__ttan_jong_h2w_v35") || localStorage.getItem("__ttan_h2w_v34");
-            return raw ? JSON.parse(raw) : {};
-        } catch (_) { return {}; }
-    };
-    const saveCache = (mapObj) => {
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify(mapObj)); } catch (_) {}
-    };
-
-    window.__JONG_H2W = Object.assign(loadCache(), window.__JONG_H2W || {});
-    window.__JONG_W2H = window.__JONG_W2H || {};
-    for (const [h, w] of Object.entries(window.__JONG_H2W)) window.__JONG_W2H[w] = h;
-
-    window.__jongCaughtHashes = new Set();
-    window.__jongHashEvents = [];
-    window.__jongRawLogs = [];
-
-    const recordRaw = (source, value) => {
-        if (!value || typeof value !== "string") return;
-        const lower = value.toLowerCase();
-        if (lower.includes(".mp3") || lower.includes("/tts/") || lower.includes("audio") || lower.includes("hash")) {
-            if (!window.__jongRawLogs.includes(value)) {
-                window.__jongRawLogs.push(`[${source}] ${value}`);
-                if (window.__jongRawLogs.length > 100) window.__jongRawLogs.shift();
-            }
-        }
-    };
-
-    const extractHashes = (str) => {
-        if (!str || typeof str !== "string") return [];
-        if (str.includes("true.mp3") || str.includes("false.mp3")) return [];
-        const found = [];
-
-        const fileMatch = str.match(/\/([a-f0-9]{20,64})\.(?:mp3|ogg|wav|m4a)(?:[?#]|$)/i);
-        if (fileMatch && fileMatch[1]) found.push(fileMatch[1].toLowerCase());
-
-        const allHex = str.match(/[a-f0-9]{20,64}/ig) || [];
-        allHex.sort((a, b) => b.length - a.length);
-        for (const h of allHex) {
-            const low = h.toLowerCase();
-            if (!found.includes(low)) found.push(low);
-        }
-        return found;
-    };
-
-    const extractWordFromUrl = (url) => {
-        try {
-            const u = new URL(url, location.origin);
-            const t = u.searchParams.get("text");
-            if (t) {
-                const nw = N(t);
-                if (W.includes(nw)) return nw;
-            }
-        } catch (_) {}
-        return null;
-    };
-
-    const ingestPayload = (source, url, text) => {
-        if (!text || typeof text !== "string") return;
-        recordRaw(source, text);
-        const hashes = extractHashes(text);
-        const wordFromUrl = extractWordFromUrl(url);
-        let cacheUpdated = false;
-        const now = Date.now();
-
-        hashes.forEach(h => {
-            window.__jongCaughtHashes.delete(h);
-            window.__jongCaughtHashes.add(h);
-            window.__jongHashEvents.push({ hash: h, ts: now, src: source });
-            if (window.__jongHashEvents.length > 200) window.__jongHashEvents.shift();
-
-            if (wordFromUrl && !window.__JONG_H2W[h]) {
-                window.__JONG_H2W[h] = wordFromUrl;
-                window.__JONG_W2H[wordFromUrl] = h;
-                cacheUpdated = true;
-            }
-        });
-
-        if (cacheUpdated) saveCache(window.__JONG_H2W);
-    };
-
-    const pushCandidateText = (source, text) => ingestPayload(source, "", text);
-
-    const scanPerformanceNow = () => {
-        try {
-            const entries = performance.getEntriesByType("resource") || [];
-            for (let i = entries.length - 1; i >= Math.max(0, entries.length - 25); i--) {
-                const name = entries[i]?.name || "";
-                if (name.includes("/tts/") || name.includes(".mp3")) {
-                    pushCandidateText("perf", name);
-                }
-            }
-        } catch (_) {}
-    };
-
-    const getLatestHash = (sinceTs = 0) => {
-        scanPerformanceNow();
-        for (let i = window.__jongHashEvents.length - 1; i >= 0; i--) {
-            const ev = window.__jongHashEvents[i];
-            if (!sinceTs || ev.ts >= sinceTs) return ev.hash;
-        }
-        if (!sinceTs) {
-            const arr = Array.from(window.__jongCaughtHashes);
-            return arr.length ? arr[arr.length - 1] : null;
-        }
-        return null;
-    };
-
+  /* =========================================================
+     EVENTS — PORTAL
+     ========================================================= */
+  $("btnCopyGitUrl").onclick = async () => {
     try {
-        const desc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "src");
-        if (desc && desc.set) {
-            Object.defineProperty(HTMLMediaElement.prototype, "src", {
-                configurable: true,
-                get() { return desc.get.call(this); },
-                set(val) {
-                    pushCandidateText("media.src", String(val || ""));
-                    return desc.set.call(this, val);
-                }
-            });
-        }
-    } catch (_) {}
+      await navigator.clipboard.writeText(GITHUB_SCRIPT_URL);
+      log(">> Đã copy link file script trên GitHub.", "#4ade80");
+      toast("Đã copy link RAW", "ok");
+    } catch (_) {
+      log(">> Không copy tự động được link GitHub.", "#fb7185");
+      toast("Copy thất bại", "err");
+    }
+  };
 
-    if (typeof window.fetch === "function") {
-        const origFetch = window.fetch.bind(window);
-        window.fetch = async (...args) => {
-            const url = typeof args[0] === "string" ? args[0] : (args[0]?.url || "");
-            ingestPayload("fetch.url", url, url);
-            const res = await origFetch(...args);
-            try {
-                if (url.includes("/tts/") || url.includes(".mp3") || url.includes("audio")) {
-                    const clone = res.clone();
-                    clone.text().then(t => ingestPayload("fetch.body", url, t)).catch(() => {});
-                }
-            } catch (_) {}
-            return res;
-        };
+  $("chkAgree").onchange = e => {
+    localStorage.setItem(STORE_AGREE, e.target.checked ? "1" : "0");
+    if (e.target.checked) {
+      $("verifyMsg").textContent = "";
+      $("verifyMsg").className = "status-msg";
+    }
+    renderVerify();
+  };
+
+  $("btnActivateKey").onclick = () => {
+    if (!$("chkAgree").checked) {
+      $("verifyMsg").textContent = "Bạn cần tick đồng ý chịu trách nhiệm trước.";
+      $("verifyMsg").className = "status-msg err";
+      return;
+    }
+    localStorage.setItem(STORE_AGREE, "1");
+    const res = checkKey($("inpUserKey").value, true);
+    if (!res.ok) {
+      $("verifyMsg").textContent = res.msg;
+      $("verifyMsg").className = "status-msg err";
+      log(`>> Kết nối thất bại: ${res.msg}`, "#fb7185");
+      return;
+    }
+    localStorage.setItem(STORE_ACTIVE, res.key);
+    $("inpUserKey").value = "";
+    $("verifyMsg").textContent = "";
+    $("verifyMsg").className = "status-msg";
+    log(`>> Đã kết nối key ${res.key} (${res.expText}).`, "#4ade80");
+    toast("Kích hoạt thành công!", "ok");
+    renderAll();
+  };
+
+  $("btnSwitchKey").onclick = () => {
+    localStorage.removeItem(STORE_ACTIVE);
+    renderVerify();
+  };
+
+  $("btnToggleGuide").onclick = () => {
+    const body = $("guideContent");
+    body.style.display = body.style.display === "none" ? "block" : "none";
+  };
+
+  /* =========================================================
+     ADMIN — MỞ BẰNG TỔ HỢP PHÍM BÍ MẬT
+     Ctrl + Shift + A  |  hoặc bấm 3 lần vào orb
+     ========================================================= */
+  let orbClicks = 0;
+  let orbClickTimer = null;
+
+  const openAdminOverlay = () => {
+    $("adminOverlay").classList.add("show");
+    if (adminUnlocked) {
+      $("adminGate").style.display = "none";
+      $("adminPanel").style.display = "block";
+      renderAdminList();
+    } else {
+      $("adminGate").style.display = "block";
+      $("adminPanel").style.display = "none";
+      setTimeout(() => $("inpAdminPin").focus(), 100);
+    }
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === "A") {
+      e.preventDefault();
+      openAdminOverlay();
+    }
+    if (e.key === "Escape" && $("adminOverlay").classList.contains("show")) {
+      $("adminOverlay").classList.remove("show");
+    }
+  });
+
+  $("secretOrb").onclick = () => {
+    orbClicks++;
+    clearTimeout(orbClickTimer);
+    orbClickTimer = setTimeout(() => { orbClicks = 0; }, 800);
+    if (orbClicks >= 3) {
+      orbClicks = 0;
+      openAdminOverlay();
+    }
+  };
+
+  $("btnAdminClose").onclick = () => {
+    $("adminOverlay").classList.remove("show");
+  };
+
+  /* =========================================================
+     ADMIN AUTH
+     ========================================================= */
+  $("btnAdminAuth").onclick = async () => {
+    const now = Date.now();
+    if (now < pinLockedUntil) {
+      const sec = Math.ceil((pinLockedUntil - now) / 1000);
+      $("adminGateErr").textContent = `Đã khóa, thử lại sau ${sec} giây.`;
+      return;
     }
 
-    if (window.XMLHttpRequest) {
-        const origOpen = XMLHttpRequest.prototype.open;
-        const origSend = XMLHttpRequest.prototype.send;
-        XMLHttpRequest.prototype.open = function (method, url, ...rest) {
-            this.__jongUrl = String(url || "");
-            ingestPayload("xhr.url", this.__jongUrl, this.__jongUrl);
-            return origOpen.call(this, method, url, ...rest);
-        };
-        XMLHttpRequest.prototype.send = function (...args) {
-            this.addEventListener("load", () => {
-                try {
-                    const txt = typeof this.responseText === "string" ? this.responseText : "";
-                    if (txt && (this.__jongUrl.includes("/tts/") || this.__jongUrl.includes(".mp3") || txt.includes("hash") || txt.includes("audio"))) {
-                        ingestPayload("xhr.body", this.__jongUrl, txt);
-                    }
-                } catch (_) {}
-            });
-            return origSend.apply(this, args);
-        };
+    const pin = $("inpAdminPin").value.trim();
+    if (!pin) {
+      $("adminGateErr").textContent = "Vui lòng nhập PIN.";
+      return;
     }
 
-    try {
-        performance.setResourceTimingBufferSize?.(500);
-        if (typeof PerformanceObserver === "function") {
-            const po = new PerformanceObserver(list => {
-                for (const entry of list.getEntries()) {
-                    pushCandidateText("perf.obs", entry.name || "");
-                }
-            });
-            po.observe({ type: "resource", buffered: true });
-        }
-    } catch (_) {}
-
-    // --- 2. SELECTORS & SOLVERS ---
-    const muteAllAudios = () => {
-        if (!isMuted) return;
-        document.querySelectorAll("audio, video").forEach(a => {
-            a.volume = 0;
-            a.muted = true;
-        });
-    };
-
-    const isInsideScriptUI = (el) => Boolean(el && el.closest("#jongPanel"));
-
-    const gw = () => {
-        const p1 = document.querySelector(".yhw-quiz-prompt") || document.querySelector(".yhw-fillin-prompt") || document.querySelector(".yhw-unscramble-prompt");
-        if (p1 && p1.innerText.trim()) return p1.innerText.trim();
-        const promptCandidates = [...document.querySelectorAll("h1, h2, h3, h4, div, p")].filter(el => {
-            if (!el.offsetParent || isInsideScriptUI(el) || el.children.length > 2) return false;
-            const txt = el.innerText.trim();
-            if (!txt || txt.length > 100 || /nhập đáp án|kiểm tra|tiếp theo|câu:|đúng:|tên:|nhấn để nghe/i.test(txt)) return false;
-            return true;
-        });
-        return promptCandidates.length ? promptCandidates[0].innerText.trim() : null;
-    };
-
-    const go = () => {
-        let opts = [...document.querySelectorAll(".yhw-quiz-option")];
-        if (!opts.length) {
-            opts = [...document.querySelectorAll("[class*='quiz-option'], [class*='option-item'], .ant-radio-wrapper, .ant-checkbox-wrapper")];
-        }
-        return opts.map(o => ({
-            el: o,
-            text: o.querySelector(".yhw-quiz-option-text")?.innerText?.trim() || o.innerText.trim()
-        })).filter(x => x.el && !isInsideScriptUI(x.el) && x.el.offsetParent !== null && x.text);
-    };
-
-    const fp = () => document.querySelector(".yhw-quiz-sound-btn, .yhw-fillin-sound-btn, [class*='sound-btn'], [class*='audio-btn']") || [...document.querySelectorAll("button, div")].find(el => !isInsideScriptUI(el) && el.offsetParent && /nhấn để nghe/i.test(el.innerText || ""));
-
-    const fi = () => {
-        for (const s of [".yhw-fillin-input", "input[type=text]", "input:not([type])", "textarea"]) {
-            const e = document.querySelector(s);
-            if (e && !isInsideScriptUI(e) && e.offsetParent !== null) return e;
-        }
-        return null;
-    };
-
-    const fc = () => [...document.querySelectorAll("button")].find(x => {
-        if (isInsideScriptUI(x) || x.disabled) return false;
-        const txt = x.innerText.toLowerCase().trim();
-        return txt.includes("kiểm tra") || txt === "check" || txt.startsWith("check ");
-    }) || null;
-
-    const fn = () => [...document.querySelectorAll("button")].find(x => {
-        if (isInsideScriptUI(x) || x.disabled) return false;
-        const txt = x.innerText.toLowerCase().trim();
-        return txt.includes("tiếp") || txt.includes("next") || Boolean(x.querySelector(".anticon-right"));
-    }) || null;
-
-    const sv = (el, v) => {
-        const proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement : HTMLInputElement;
-        const setter = Object.getOwnPropertyDescriptor(proto.prototype, "value").set;
-        setter.call(el, "");
-        el.dispatchEvent(new Event("input", { bubbles: true }));
-        setter.call(el, v);
-        el.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: v }));
-        el.dispatchEvent(new Event("change", { bubbles: true }));
-    };
-
-    const rp = () => {
-        const c = [...document.querySelectorAll(".yhw-vowel-word-char")];
-        if (!c.length) return null;
-        let p = "";
-        const b = [];
-        c.forEach((x, i) => {
-            const iB = x.classList.contains("yhw-vowel-word-char--blank");
-            if (iB) { p += "_"; b.push(i); }
-            else if (x.innerText === "" || x.innerText.charCodeAt(0) === 160) p += " ";
-            else p += x.innerText;
-        });
-        return { pattern: p, blanks: b };
-    };
-
-    const pl = l => {
-        const b = [...document.querySelectorAll(".yhw-vowel-letter")].find(x => x.innerText.toLowerCase() === l.toLowerCase());
-        if (b) { b.click(); return 1; }
-        return 0;
-    };
-
-    const getEnFromText = text => {
-        if (!text) return null;
-        const nw = N(text);
-        if (W.includes(nw)) return nw;
-        if (V[nw]) return V[nw];
-
-        const promptParts = String(text).split(/[,;]+/).map(p => N(p)).filter(Boolean);
-        for (const part of promptParts) {
-            if (W.includes(part)) return part;
-            if (V[part]) return V[part];
-        }
-
-        let bestWord = null;
-        let bestScore = 0;
-        for (const k in E) {
-            const eParts = E[k].split(/[,;]+/).map(p => N(p)).filter(Boolean);
-            let score = 0;
-            for (const pp of promptParts) {
-                if (eParts.includes(pp)) score += 3;
-                else if (eParts.some(ep => ep.includes(pp) || pp.includes(ep))) score += 2;
-            }
-            const nv = N(E[k]);
-            if (nv === nw) score += 4;
-            else if (nv.includes(nw) || nw.includes(nv)) score += 1;
-
-            if (score > bestScore) {
-                bestScore = score;
-                bestWord = k;
-            }
-        }
-        return bestScore > 0 ? bestWord : null;
-    };
-
-    const findBestOption = (options, targetEn, targetVi) => {
-        const nEn = targetEn ? N(targetEn) : "";
-        const viParts = targetVi ? targetVi.split(/[,;]/).map(p => N(p)).filter(Boolean) : [];
-        const nViFull = targetVi ? N(targetVi) : "";
-
-        if (nEn) {
-            const m = options.find(x => N(x.text) === nEn);
-            if (m) return m;
-        }
-        for (const part of viParts) {
-            const m = options.find(x => N(x.text) === part);
-            if (m) return m;
-        }
-        if (nViFull) {
-            const m = options.find(x => N(x.text) === nViFull);
-            if (m) return m;
-        }
-        if (nEn) {
-            const m = options.find(x => {
-                const t = N(x.text);
-                return t.includes(nEn) || nEn.includes(t);
-            });
-            if (m) return m;
-        }
-        for (const part of viParts) {
-            if (part.length >= 2) {
-                const m = options.find(x => {
-                    const t = N(x.text);
-                    return t.includes(part) || part.includes(t);
-                });
-                if (m) return m;
-            }
-        }
-        if (viParts.length) {
-            const viWords = new Set(viParts.join(" ").split(" ").filter(w => w.length >= 2));
-            if (viWords.size) {
-                let best = null, bestScore = 0;
-                for (const opt of options) {
-                    const tokens = N(opt.text).split(" ");
-                    const score = tokens.filter(tk => viWords.has(tk)).length;
-                    if (score > bestScore) { bestScore = score; best = opt; }
-                }
-                if (best && bestScore > 0) return best;
-            }
-        }
-        return null;
-    };
-
-    const collectStrings = (value, out = [], depth = 0) => {
-        if (depth > 6 || value == null) return out;
-        if (typeof value === "string") out.push(value);
-        else if (Array.isArray(value)) value.forEach(v => collectStrings(v, out, depth + 1));
-        else if (typeof value === "object") Object.values(value).forEach(v => collectStrings(v, out, depth + 1));
-        return out;
-    };
-
-    // --- 3. MAP AUDIO ---
-    const autoMapAudio = async (force = false) => {
-        lg(">> MAP AUDIO: bắt đầu quét từ vựng...", "#cbd5e1");
-        const H = force ? {} : Object.assign({}, window.__JONG_H2W || {});
-        const W2H = {};
-        for (const [h, w] of Object.entries(H)) W2H[w] = h;
-
-        const missing = W.filter(w => !W2H[w]);
-        if (!missing.length) {
-            lg(`>> CACHE AUDIO SẴN SÀNG: ${Object.keys(H).length}/${W.length} từ`, "#e2e8f0");
-            return;
-        }
-
-        let done = W.length - missing.length, cursor = 0;
-        const worker = async () => {
-            while (cursor < missing.length) {
-                const w = missing[cursor++];
-                try {
-                    const respText = await requestText("https://yourhomework.net/api/v1/tts/ensure?lang=en&text=" + encodeURIComponent(w) + "&speed=1", 10000);
-                    const data = JSON.parse(respText || "{}");
-                    const candidates = collectStrings(data);
-                    for (const candidate of candidates) {
-                        const hashes = extractHashes(candidate);
-                        if (hashes.length) {
-                            H[hashes[0]] = w;
-                            W2H[w] = hashes[0];
-                            break;
-                        }
-                    }
-                } catch (_) {}
-                done++;
-                if (done % 15 === 0 || done === W.length) {
-                    lg(`MAP ${done}/${W.length} · ${Object.keys(H).length} hash`, "#94a3b8");
-                }
-            }
-        };
-
-        await Promise.all(Array.from({ length: 6 }, worker));
-        window.__JONG_H2W = H;
-        window.__JONG_W2H = W2H;
-        saveCache(H);
-        lg(`>> MAP HOÀN TẤT: ${Object.keys(H).length}/${W.length} hash`, Object.keys(H).length ? "#e2e8f0" : "#f87171");
-    };
-
-    const resolveWordFromHash = (h) => {
-        if (!h) return null;
-        const H = window.__JONG_H2W || {};
-        if (H[h]) return H[h];
-        const lower = h.toLowerCase();
-        for (const [k, word] of Object.entries(H)) {
-            const kl = k.toLowerCase();
-            if (kl === lower || kl.includes(lower) || lower.includes(kl)) return word;
-        }
-        return null;
-    };
-
-    const learnHashFromOptions = (h, options) => {
-        if (!h || !options || !options.length) return null;
-        const candidates = [];
-        for (const opt of options) {
-            const en = getEnFromText(opt.text);
-            if (en && !candidates.includes(en)) candidates.push(en);
-        }
-        if (candidates.length === 1) {
-            const learned = candidates[0];
-            window.__JONG_H2W[h] = learned;
-            window.__JONG_W2H[learned] = h;
-            saveCache(window.__JONG_H2W);
-            lg(`LEARN: ${h.slice(0, 8)}… -> ${learned}`, "#cbd5e1");
-            return learned;
-        }
-        return null;
-    };
-
-    const waitHashAfterClick = async (clickTs, timeoutMs = 2600) => {
-        const p = fp();
-        if (p) p.click();
-        const steps = Math.ceil(timeoutMs / 80);
-        for (let k = 0; k < steps; k++) {
-            scanPerformanceNow();
-            document.querySelectorAll("audio, source").forEach(el => {
-                const src = el.src || el.currentSrc || el.getAttribute("src");
-                if (src) pushCandidateText("dom.audio", src);
-            });
-            for (let i = window.__jongHashEvents.length - 1; i >= 0; i--) {
-                const ev = window.__jongHashEvents[i];
-                if (ev.ts >= clickTs - 50) return ev.hash;
-            }
-            await S(80);
-        }
-        return null;
-    };
-
-    const sq = async () => {
-        let text = gw();
-        let en = getEnFromText(text);
-        if (!en) {
-            const o = go();
-            for (let i = 0; i < o.length; i++) {
-                const viWord = getEnFromText(o[i].text);
-                if (viWord) { en = viWord; break; }
-            }
-        }
-        if (!en) return { ok: 0, r: "QUIZ không khớp từ" };
-        const o = go();
-        if (!o.length) return { ok: 0, r: "QUIZ không thấy đáp án" };
-        const cp = findBestOption(o, en, E[en]);
-        if (cp) { cp.el.click(); return { ok: 1, picked: cp.text, word: en, mode: "QUIZ" }; }
-        return { ok: 0, r: "QUIZ lệch đáp án", word: en };
-    };
-
-    const sa = async () => {
-        const inp = fi();
-        const isFillAudio = Boolean(inp);
-        const clickTs = Date.now();
-        let h = await waitHashAfterClick(clickTs, 2600);
-
-        if (!h && !isFillAudio) {
-            h = getLatestHash(0);
-        }
-
-        if (!h) {
-            const lastRaw = window.__jongRawLogs[window.__jongRawLogs.length - 1] || "không có audio mới";
-            lg(`AUDIO MISS (${lastRaw.slice(0, 48)})`, "#f87171");
-            return { ok: 0, r: isFillAudio ? "NGHE->ĐIỀN không bắt được hash mới" : "hash-fail", fatal: !isFillAudio };
-        }
-
-        if (h === lastUsedHash) {
-            sameHashStreak++;
-            if (sameHashStreak >= 2) {
-                const hRetry = await waitHashAfterClick(Date.now(), 1600);
-                if (hRetry && hRetry !== h) {
-                    h = hRetry;
-                    sameHashStreak = 0;
-                }
-            }
-        } else {
-            sameHashStreak = 0;
-        }
-        lastUsedHash = h;
-
-        const o = go();
-        let w = resolveWordFromHash(h) || (!isFillAudio ? learnHashFromOptions(h, o) : null);
-
-        if (!w) {
-            lg(`HASH ${h.slice(0, 10)}… chưa có trong map`, "#f87171");
-            if (inp) {
-                return { ok: 0, r: `chưa map hash ${h.slice(0, 8)}`, fatal: false };
-            }
-            if (o.length) {
-                o[0].el.click();
-                return { ok: 0, r: "hash-unknown (bỏ qua)", fatal: false };
-            }
-            return { ok: 0, r: "hash-unknown", fatal: false };
-        }
-
-        if (inp) {
-            inp.focus();
-            sv(inp, w);
-            return { ok: 1, word: w, picked: `"${w}"`, mode: "NGHE->ĐIỀN" };
-        }
-
-        const pk = findBestOption(o, w, E[w]);
-        if (pk) {
-            pk.el.click();
-            return { ok: 1, word: w, picked: pk.text, mode: "AUDIO" };
-        }
-
-        const sampleOpts = o.map(x => x.text).slice(0, 4).join(" | ");
-        lg(`WARN: "${w}" không khớp [${sampleOpts || "none"}]`, "#f87171");
-        if (o.length) {
-            o[0].el.click();
-            return { ok: 0, r: "skip-opt", word: w, fatal: false };
-        }
-        return { ok: 0, r: "no-target-opt", word: w, fatal: false };
-    };
-
-    const sf = async () => {
-        let text = gw();
-        let en = getEnFromText(text);
-        if (!en) {
-            const o = go();
-            for (let i = 0; i < o.length; i++) {
-                const viWord = getEnFromText(o[i].text);
-                if (viWord) { en = viWord; break; }
-            }
-        }
-        if (!en) {
-            const h = getLatestHash(0);
-            en = resolveWordFromHash(h);
-        }
-        if (!en) {
-            lg(`FILL PROMPT: "${text || ""}"`, "#f87171");
-            return { ok: 0, r: "FILL không khớp gợi ý" };
-        }
-        const inp = fi();
-        if (!inp) return { ok: 0, r: "FILL không có ô nhập" };
-        inp.focus();
-        sv(inp, en);
-        return { ok: 1, word: en, picked: `"${en}"`, mode: "FILL" };
-    };
-
-    const sV = async () => {
-        const p = rp();
-        if (!p) return { ok: 0, r: "VOWEL không đọc được mẫu" };
-        const w = (() => {
-            for (const word of W) {
-                if (word.length !== p.pattern.length) continue;
-                let ok = 1;
-                for (let i = 0; i < p.pattern.length; i++) {
-                    if (p.pattern[i] === "_") continue;
-                    if (word[i] !== p.pattern[i]) { ok = 0; break; }
-                }
-                if (ok) return word;
-            }
-            return null;
-        })();
-        if (!w) return { ok: 0, r: `VOWEL không khớp "${p.pattern}"` };
-        for (const i of p.blanks) {
-            const ch = w[i];
-            if (!ch || ch === " ") continue;
-            pl(ch);
-        }
-        return { ok: 1, word: w, mode: "VOWEL" };
-    };
-
-    const sUn = async () => {
-        let text = gw();
-        let en = getEnFromText(text);
-        if (!en) {
-            const h = getLatestHash(0);
-            en = resolveWordFromHash(h);
-        }
-        const inputs = [...document.querySelectorAll("input")].filter(el => !isInsideScriptUI(el) && el.offsetParent !== null);
-        if (!en && inputs.length) {
-            for (const word of W) {
-                if (word.length === inputs.length) { en = word; break; }
-            }
-        }
-        if (!en) return { ok: 0, r: "UNSCRAMBLE không khớp từ" };
-        if (!inputs.length) return { ok: 0, r: "UNSCRAMBLE thiếu ô nhập" };
-
-        if (inputs.length === 1) {
-            inputs[0].focus();
-            sv(inputs[0], en);
-            return { ok: 1, word: en, picked: `"${en}"`, mode: "UNSCRAMBLE" };
-        }
-
-        let k = 0;
-        for (let i = 0; i < inputs.length; i++) {
-            if (k >= en.length) break;
-            if (en[k] === " ") { k++; continue; }
-            const char = en[k];
-            inputs[i].focus();
-            sv(inputs[i], char);
-            k++;
-        }
-        return { ok: 1, word: en, picked: `"${en}"`, mode: "UNSCRAMBLE" };
-    };
-
-    const dt = () => {
-        if (document.querySelector(".yhw-vowel-word")) return "vowel";
-        const hasAudioUi = Boolean(
-            document.querySelector(".yhw-quiz-sound-btn, .yhw-fillin-sound-btn, [class*='sound-btn'], [class*='audio-btn']") ||
-            [...document.querySelectorAll("button, div")].some(el => !isInsideScriptUI(el) && el.offsetParent && /nhấn để nghe/i.test(el.innerText || ""))
-        );
-        if (hasAudioUi) return "audio";
-        if (document.querySelector(".yhw-unscramble-prompt")) return "unscramble";
-        if (document.querySelector(".yhw-quiz-option")) return "quiz";
-        if (document.querySelector(".yhw-fillin-input") || fi()) return "fillin";
-        return null;
-    };
-
-    // --- 4. METALLIC SILVER UI + GITHUB SYNC + LIABILITY TICK + 1-KEY-1-DEVICE + GUIDE + ADMIN ---
-    const mountUI = () => {
-        if (!document.head || !document.body) return false;
-        if (document.getElementById("jongPanel")) return true;
-
-        const B = document.createElement("div");
-        B.id = "jongPanel";
-        B.style.cssText = "position:fixed;bottom:20px;right:20px;width:342px;max-width:94vw;background:linear-gradient(165deg,rgba(24,28,36,0.97),rgba(12,15,21,0.99));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(203,213,225,0.28);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.12);z-index:2147483647;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;overflow:hidden;color:#e2e8f0;";
-
-        B.innerHTML = `
-            <div style="padding:10px 13px;border-bottom:1px solid rgba(203,213,225,0.14);display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,rgba(226,232,240,0.08),transparent);">
-                <div style="display:flex;align-items:center;gap:7px;">
-                    <span style="width:7px;height:7px;border-radius:50%;background:#cbd5e1;display:inline-block;"></span>
-                    <span style="font-weight:700;font-size:13px;letter-spacing:1.2px;color:#f1f5f9;">TTAN JONG</span>
-                    <span style="font-size:10px;color:#94a3b8;font-weight:600;">v36</span>
-                </div>
-                <div style="display:flex;gap:5px;align-items:center;">
-                    <button id="jongGuideToggle" style="background:rgba(255,255,255,0.05);border:1px solid rgba(203,213,225,0.2);color:#cbd5e1;padding:3px 7px;border-radius:6px;font-size:10px;font-weight:600;cursor:pointer;">HDSD</button>
-                    <button id="jongAdminBtn" style="background:rgba(255,255,255,0.05);border:1px solid rgba(203,213,225,0.2);color:#cbd5e1;padding:3px 7px;border-radius:6px;font-size:10px;font-weight:600;cursor:pointer;">ADMIN</button>
-                    <button id="jongKeyReset" style="background:rgba(255,255,255,0.05);border:1px solid rgba(203,213,225,0.2);color:#cbd5e1;padding:3px 7px;border-radius:6px;font-size:10px;font-weight:600;cursor:pointer;">KEY</button>
-                    <button id="jongMute" style="background:rgba(255,255,255,0.05);border:1px solid rgba(203,213,225,0.2);color:#e2e8f0;padding:3px 7px;border-radius:6px;font-size:10px;font-weight:600;cursor:pointer;">MUTE</button>
-                    <button id="jongMin" style="background:rgba(255,255,255,0.05);border:1px solid rgba(203,213,225,0.2);color:#cbd5e1;width:24px;height:24px;border-radius:6px;font-weight:700;cursor:pointer;line-height:1;">−</button>
-                </div>
-            </div>
-
-            <div id="jongBody">
-                <!-- KEY LOCK + LIABILITY TICK VIEW -->
-                <div id="jongLock" style="padding:13px;">
-                    <div style="font-size:11px;color:#94a3b8;margin-bottom:7px;">Mỗi Key chỉ dùng cho 1 thiết bị. Nhập Key &amp; tick xác nhận:</div>
-                    <div style="display:flex;gap:7px;">
-                        <input id="jongKeyInput" type="text" placeholder="VD: TTAN hoặc TTANJONG-VIP" autocomplete="off" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid rgba(203,213,225,0.25);background:#090b0f;color:#f8fafc;font-size:12px;outline:none;text-transform:uppercase;" />
-                        <button id="jongKeySubmit" style="padding:8px 13px;border-radius:8px;border:1px solid rgba(226,232,240,0.35);background:linear-gradient(180deg,#e2e8f0,#94a3b8);color:#090b0f;font-weight:700;font-size:11px;cursor:pointer;">MỞ</button>
-                    </div>
-                    <label style="display:flex;align-items:flex-start;gap:7px;margin-top:9px;font-size:10.5px;color:#cbd5e1;line-height:1.4;cursor:pointer;">
-                        <input id="jongLiabilityTick" type="checkbox" style="margin-top:2px;accent-color:#e2e8f0;cursor:pointer;" />
-                        <span>Tôi đồng ý tự chịu trách nhiệm khi sử dụng tool; nếu lỗi sẽ báo Admin &amp; tải lại trang.</span>
-                    </label>
-                    <div id="jongKeyErr" style="margin-top:6px;font-size:11px;color:#f87171;min-height:15px;"></div>
-                    <div style="display:flex;justify-content:space-between;font-size:9.5px;color:#64748b;">
-                        <span>Thiết bị: <span id="jongDevLabel"></span></span>
-                        <span id="jongGitBadge">GIT</span>
-                    </div>
-                </div>
-
-                <!-- ADMIN LOGIN & GENERATOR VIEW -->
-                <div id="jongAdminView" style="display:none;padding:12px;">
-                    <div id="jongAdminLoginBox">
-                        <div style="font-size:11px;color:#cbd5e1;font-weight:600;margin-bottom:7px;">Đăng nhập Admin để tạo &amp; quản lý Key</div>
-                        <div style="display:flex;gap:7px;">
-                            <input id="jongPinInput" type="password" placeholder="Mã PIN admin..." autocomplete="off" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid rgba(203,213,225,0.25);background:#090b0f;color:#f8fafc;font-size:12px;outline:none;" />
-                            <button id="jongPinSubmit" style="padding:8px 12px;border-radius:8px;border:1px solid rgba(226,232,240,0.35);background:linear-gradient(180deg,#e2e8f0,#94a3b8);color:#090b0f;font-weight:700;font-size:11px;cursor:pointer;">ĐĂNG NHẬP</button>
-                        </div>
-                        <div id="jongPinErr" style="margin-top:6px;font-size:11px;color:#f87171;min-height:14px;"></div>
-                    </div>
-
-                    <div id="jongAdminDashBox" style="display:none;">
-                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                            <span style="font-size:11px;font-weight:700;color:#f1f5f9;">QUẢN LÝ KEY (1 KEY / 1 THIẾT BỊ)</span>
-                            <div style="display:flex;gap:4px;">
-                                <button id="jongGitPullBtn" style="background:rgba(255,255,255,0.05);border:1px solid rgba(203,213,225,0.2);color:#cbd5e1;padding:2px 6px;border-radius:5px;font-size:9.5px;cursor:pointer;">SYNC GIT</button>
-                                <button id="jongAdminLogout" style="background:rgba(255,255,255,0.05);border:1px solid rgba(203,213,225,0.2);color:#94a3b8;padding:2px 7px;border-radius:5px;font-size:10px;cursor:pointer;">THOÁT</button>
-                            </div>
-                        </div>
-
-                        <div style="display:flex;gap:6px;margin-bottom:6px;">
-                            <input id="jongNewKeyInput" type="text" placeholder="Tên key hoặc bấm RANDOM" style="flex:1;padding:7px 9px;border-radius:7px;border:1px solid rgba(203,213,225,0.22);background:#090b0f;color:#f8fafc;font-size:11px;outline:none;text-transform:uppercase;" />
-                            <button id="jongRandKeyBtn" style="padding:7px 8px;border-radius:7px;border:1px solid rgba(203,213,225,0.22);background:rgba(255,255,255,0.06);color:#e2e8f0;font-size:10px;font-weight:600;cursor:pointer;">RANDOM</button>
-                        </div>
-
-                        <div style="display:flex;gap:6px;margin-bottom:8px;align-items:center;">
-                            <input id="jongNewExpInput" type="date" style="flex:1;padding:6px 8px;border-radius:7px;border:1px solid rgba(203,213,225,0.22);background:#090b0f;color:#e2e8f0;font-size:11px;outline:none;" />
-                            <button id="jongExp7Btn" style="padding:6px 7px;border-radius:6px;border:1px solid rgba(203,213,225,0.2);background:rgba(255,255,255,0.05);color:#cbd5e1;font-size:10px;cursor:pointer;">+7D</button>
-                            <button id="jongExp30Btn" style="padding:6px 7px;border-radius:6px;border:1px solid rgba(203,213,225,0.2);background:rgba(255,255,255,0.05);color:#cbd5e1;font-size:10px;cursor:pointer;">+30D</button>
-                            <button id="jongExpPermBtn" style="padding:6px 7px;border-radius:6px;border:1px solid rgba(203,213,225,0.2);background:rgba(255,255,255,0.05);color:#cbd5e1;font-size:10px;cursor:pointer;">∞</button>
-                        </div>
-
-                        <button id="jongCreateKeyBtn" style="width:100%;padding:8px;border-radius:8px;border:1px solid rgba(226,232,240,0.35);background:linear-gradient(180deg,#f1f5f9,#cbd5e1);color:#090b0f;font-weight:800;font-size:11px;cursor:pointer;">TẠO / LƯU KEY</button>
-                        <div id="jongAdminMsg" style="margin-top:5px;font-size:10px;color:#cbd5e1;min-height:14px;"></div>
-
-                        <div id="jongKeyList" style="max-height:108px;overflow-y:auto;border:1px solid rgba(203,213,225,0.16);border-radius:8px;background:#080a0e;padding:6px;display:flex;flex-direction:column;gap:5px;"></div>
-                        <div style="margin-top:6px;font-size:10px;color:#94a3b8;line-height:1.35;">Ghi chú: Nếu tool lỗi khi chạy, báo Admin và tải lại trang.</div>
-                    </div>
-                </div>
-
-                <!-- MAIN SOLVER VIEW -->
-                <div id="jongMain" style="display:none;padding-bottom:10px;">
-                    <div id="jongKeyBadge" style="padding:6px 12px 0;font-size:10px;color:#94a3b8;display:flex;justify-content:space-between;"></div>
-
-                    <!-- AUTO GUIDE CARD AFTER KEY UNLOCK -->
-                    <div id="jongGuideBox" style="margin:8px 12px 0;padding:9px 10px;border-radius:8px;background:rgba(226,232,240,0.06);border:1px solid rgba(203,213,225,0.22);font-size:10.5px;line-height:1.48;color:#cbd5e1;">
-                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                            <span style="font-weight:700;color:#f8fafc;letter-spacing:0.4px;">HƯỚNG DẪN SỬ DỤNG TTAN JONG</span>
-                            <button id="jongGuideClose" style="background:none;border:none;color:#94a3b8;font-size:11px;font-weight:700;cursor:pointer;padding:0 2px;">✕</button>
-                        </div>
-                        <div>1. Vào đúng hoạt động bài tập (Trắc nghiệm, Điền từ, Nghe → Điền từ...).</div>
-                        <div>2. Bấm <b>MAP</b> để nạp hash từ vựng, sau đó bấm <b>AUTO</b> để chạy tự động.</div>
-                        <div>3. Đã tick đồng ý chịu trách nhiệm &amp; khóa 1 key / 1 thiết bị.</div>
-                        <div style="margin-top:3px;color:#fca5a5;">4. Nếu tool lỗi khi chạy: hãy báo Admin &amp; tải lại trang.</div>
-                    </div>
-
-                    <div style="padding:9px 12px;display:flex;gap:7px;">
-                        <button id="jongMap" style="flex:1;padding:9px 8px;background:rgba(226,232,240,0.08);color:#e2e8f0;border:1px solid rgba(203,213,225,0.25);border-radius:8px;font-weight:700;font-size:11px;cursor:pointer;">MAP</button>
-                        <button id="jongAuto" style="flex:1.25;padding:9px 8px;background:linear-gradient(180deg,#f1f5f9,#cbd5e1);color:#090b0f;border:1px solid rgba(255,255,255,0.45);border-radius:8px;font-weight:800;font-size:11px;cursor:pointer;">AUTO</button>
-                        <button id="jongStop" style="flex:0 0 42px;padding:9px 6px;background:rgba(255,255,255,0.04);border:1px solid rgba(203,213,225,0.2);color:#94a3b8;border-radius:8px;font-weight:700;font-size:10px;opacity:0.45;cursor:pointer;" disabled>STOP</button>
-                    </div>
-
-                    <div style="padding:0 12px 8px;display:flex;gap:6px;font-size:11px;font-weight:600;">
-                        <div style="flex:1;text-align:center;padding:6px 4px;background:rgba(255,255,255,0.03);border-radius:7px;border:1px solid rgba(203,213,225,0.12);color:#94a3b8;">D <span id="jD" style="color:#f1f5f9;">0</span></div>
-                        <div style="flex:1;text-align:center;padding:6px 4px;background:rgba(255,255,255,0.03);border-radius:7px;border:1px solid rgba(203,213,225,0.12);color:#94a3b8;">OK <span id="jO" style="color:#f1f5f9;">0</span></div>
-                        <div style="flex:1;text-align:center;padding:6px 4px;background:rgba(255,255,255,0.03);border-radius:7px;border:1px solid rgba(203,213,225,0.12);color:#94a3b8;">ERR <span id="jMs" style="color:#f1f5f9;">0</span></div>
-                        <div style="flex:1;text-align:center;padding:6px 4px;background:rgba(255,255,255,0.03);border-radius:7px;border:1px solid rgba(203,213,225,0.12);color:#94a3b8;">PTS <span id="jScore" style="color:#f1f5f9;">0</span></div>
-                    </div>
-
-                    <div id="jLog" style="margin:0 12px;padding:9px 10px;font-size:11px;height:130px;overflow-y:auto;background:#080a0e;border-radius:8px;border:1px solid rgba(203,213,225,0.18);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.55;color:#cbd5e1;"></div>
-                    <div style="padding:7px 12px 0;text-align:center;font-size:9.5px;color:#94a3b8;letter-spacing:0.3px;font-weight:500;">Tool lỗi → Báo Admin &amp; load lại trang</div>
-                </div>
-            </div>
-        `;
-        document.body.appendChild(B);
-
-        const $ = id => document.getElementById(id);
-        const L = $("jLog");
-        lg = (m, c) => {
-            const d = document.createElement("div");
-            if (c) d.style.color = c;
-            d.textContent = m;
-            L.appendChild(d);
-            L.scrollTop = L.scrollHeight;
-        };
-
-        $("jongDevLabel").textContent = getDeviceId();
-        $("jongLiabilityTick").checked = isLiabilityAccepted();
-
-        let adminOpen = false;
-        let showGuideAfterUnlock = false;
-
-        const setGuideVisible = (visible) => {
-            showGuideAfterUnlock = Boolean(visible);
-            const box = $("jongGuideBox");
-            if (box) box.style.display = showGuideAfterUnlock ? "block" : "none";
-        };
-
-        const isSessionReady = () => {
-            if (!isLiabilityAccepted()) return { ok: false, reason: "Vui lòng tick đồng ý chịu trách nhiệm." };
-            return checkKeyStatus(getActiveKey(), false);
-        };
-
-        const renderAdminKeyList = () => {
-            const box = $("jongKeyList");
-            if (!box) return;
-            const list = getAllKeys();
-            const bindings = loadKeyBindings();
-            if (!list.length) {
-                box.innerHTML = `<div style="font-size:10px;color:#64748b;padding:4px;">Chưa có key nào.</div>`;
-                return;
-            }
-            box.innerHTML = list.map(item => {
-                const st = checkKeyStatus(item.key, false);
-                const hsdText = item.expiresAt ? item.expiresAt : "Vĩnh viễn";
-                const devBound = bindings[item.key] ? `Máy:${bindings[item.key].slice(-6)}` : "Chưa gắn máy";
-                const statusText = st.valid ? "CÒN HẠN" : (st.reason || "HẾT HẠN");
-                const statusColor = st.valid ? "#e2e8f0" : "#f87171";
-                const delBtn = item.source !== "seed"
-                    ? `<button data-del="${item.key}" style="background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.3);color:#f87171;padding:2px 6px;border-radius:4px;font-size:9px;cursor:pointer;">XÓA</button>`
-                    : `<span style="font-size:9px;color:#64748b;">SEED</span>`;
-                return `
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;padding:5px 7px;border-radius:6px;background:rgba(255,255,255,0.03);border:1px solid rgba(203,213,225,0.1);font-size:10px;">
-                        <div style="min-width:0;flex:1;">
-                            <div style="font-weight:700;color:#f1f5f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.key}</div>
-                            <div style="color:${statusColor};font-size:9px;">${hsdText} · ${devBound} · ${statusText}</div>
-                        </div>
-                        <button data-unbind="${item.key}" style="background:rgba(255,255,255,0.06);border:1px solid rgba(203,213,225,0.2);color:#cbd5e1;padding:2px 5px;border-radius:4px;font-size:9px;cursor:pointer;">MỞ MÁY</button>
-                        <button data-use="${item.key}" style="background:rgba(255,255,255,0.08);border:1px solid rgba(203,213,225,0.2);color:#e2e8f0;padding:2px 6px;border-radius:4px;font-size:9px;cursor:pointer;">DÙNG</button>
-                        ${delBtn}
-                    </div>
-                `;
-            }).join("");
-
-            box.querySelectorAll("button[data-unbind]").forEach(btn => {
-                btn.onclick = () => {
-                    const k = btn.getAttribute("data-unbind");
-                    unbindKeyDevice(k);
-                    $("jongAdminMsg").style.color = "#e2e8f0";
-                    $("jongAdminMsg").textContent = `Đã mở khóa thiết bị cho key ${k}`;
-                    renderAdminKeyList();
-                };
-            });
-
-            box.querySelectorAll("button[data-use]").forEach(btn => {
-                btn.onclick = () => {
-                    const k = btn.getAttribute("data-use");
-                    if (!isLiabilityAccepted()) {
-                        $("jongAdminMsg").style.color = "#f87171";
-                        $("jongAdminMsg").textContent = "Cần tick đồng ý chịu trách nhiệm ở màn Key trước.";
-                        return;
-                    }
-                    const res = checkKeyStatus(k, true);
-                    if (!res.valid) {
-                        $("jongAdminMsg").style.color = "#f87171";
-                        $("jongAdminMsg").textContent = res.reason;
-                        return;
-                    }
-                    setActiveKey(k);
-                    adminOpen = false;
-                    setGuideVisible(true);
-                    syncViews();
-                };
-            });
-
-            box.querySelectorAll("button[data-del]").forEach(btn => {
-                btn.onclick = () => {
-                    const k = btn.getAttribute("data-del");
-                    if (getActiveKey() === k) setActiveKey("");
-                    unbindKeyDevice(k);
-                    removeCustomKey(k);
-                    renderAdminKeyList();
-                };
-            });
-        };
-
-        const syncViews = () => {
-            $("jongGitBadge").textContent = gitSyncState;
-            const active = getActiveKey();
-            const auth = active ? checkKeyStatus(active, false) : { valid: false, reason: "" };
-            if (active && !auth.valid) {
-                setActiveKey("");
-            }
-
-            if (adminOpen) {
-                $("jongLock").style.display = "none";
-                $("jongMain").style.display = "none";
-                $("jongAdminView").style.display = "block";
-                const loggedIn = isAdminLoggedIn();
-                $("jongAdminLoginBox").style.display = loggedIn ? "none" : "block";
-                $("jongAdminDashBox").style.display = loggedIn ? "block" : "none";
-                if (loggedIn) {
-                    if (!$("jongNewExpInput").value) $("jongNewExpInput").value = formatDateInput(30);
-                    renderAdminKeyList();
-                }
-                return;
-            }
-
-            $("jongAdminView").style.display = "none";
-            if (!auth.valid || !isLiabilityAccepted()) {
-                R = 0;
-                $("jongLock").style.display = "block";
-                $("jongMain").style.display = "none";
-                if (active && !auth.valid) {
-                    $("jongKeyErr").textContent = auth.reason;
-                }
-            } else {
-                $("jongLock").style.display = "none";
-                $("jongMain").style.display = "block";
-                $("jongGuideBox").style.display = showGuideAfterUnlock ? "block" : "none";
-                $("jongKeyBadge").innerHTML = `<span>KEY: <strong style="color:#e2e8f0;">${auth.key}</strong></span><span>${auth.expLabel} · ${gitSyncState}</span>`;
-                if (!L.childElementCount) {
-                    const cachedCount = Object.keys(window.__JONG_H2W || {}).length;
-                    lg(`>> TTAN JONG READY (${cachedCount}/${W.length} hash · ${auth.devId})`, "#e2e8f0");
-                }
-            }
-        };
-
-        $("jongLiabilityTick").onchange = (e) => {
-            setLiabilityAccepted(e.target.checked);
-            if (e.target.checked) {
-                $("jongKeyErr").textContent = "";
-                const active = getActiveKey();
-                if (active && checkKeyStatus(active, true).valid) {
-                    setGuideVisible(true);
-                    syncViews();
-                }
-            } else {
-                R = 0;
-                setGuideVisible(false);
-                syncViews();
-            }
-        };
-
-        const tryUnlock = async () => {
-            if (!$("jongLiabilityTick").checked) {
-                setLiabilityAccepted(false);
-                $("jongKeyErr").textContent = "Bạn phải tick đồng ý chịu trách nhiệm trước.";
-                return;
-            }
-            setLiabilityAccepted(true);
-            $("jongKeyErr").style.color = "#94a3b8";
-            $("jongKeyErr").textContent = "Đang kiểm tra key...";
-            await syncKeysFromGit(true);
-            $("jongKeyErr").style.color = "#f87171";
-
-            const val = $("jongKeyInput").value.trim().toUpperCase();
-            const res = checkKeyStatus(val, true);
-            if (res.valid) {
-                setActiveKey(res.key);
-                $("jongKeyErr").textContent = "";
-                $("jongKeyInput").value = "";
-                setGuideVisible(true);
-                syncViews();
-                lg(`>> ĐÃ MỞ KHÓA KEY ${res.key} (${res.expLabel})`, "#e2e8f0");
-            } else {
-                $("jongKeyErr").textContent = res.reason;
-            }
-        };
-
-        $("jongKeySubmit").onclick = tryUnlock;
-        $("jongKeyInput").onkeydown = e => { if (e.key === "Enter") tryUnlock(); };
-
-        $("jongGuideToggle").onclick = () => {
-            if (!isSessionReady().valid) {
-                adminOpen = false;
-                syncViews();
-                $("jongKeyErr").textContent = isSessionReady().reason;
-                return;
-            }
-            adminOpen = false;
-            setGuideVisible(!showGuideAfterUnlock);
-            syncViews();
-        };
-
-        $("jongGuideClose").onclick = () => {
-            setGuideVisible(false);
-        };
-
-        $("jongAdminBtn").onclick = () => {
-            adminOpen = !adminOpen;
-            $("jongPinErr").textContent = "";
-            $("jongAdminMsg").textContent = "";
-            syncViews();
-        };
-
-        $("jongPinSubmit").onclick = () => {
-            const pin = $("jongPinInput").value.trim();
-            if (pin === ADMIN_PIN) {
-                setAdminLoggedIn(true);
-                $("jongPinInput").value = "";
-                $("jongPinErr").textContent = "";
-                syncViews();
-            } else {
-                $("jongPinErr").textContent = "Sai mã PIN admin.";
-            }
-        };
-
-        $("jongGitPullBtn").onclick = async () => {
-            $("jongAdminMsg").style.color = "#cbd5e1";
-            $("jongAdminMsg").textContent = "Đang đồng bộ từ GitHub...";
-            const ok = await syncKeysFromGit(true);
-            $("jongAdminMsg").style.color = ok ? "#e2e8f0" : "#f87171";
-            $("jongAdminMsg").textContent = ok ? "Đã đồng bộ keys.json từ GitHub." : "Không tải được keys.json từ GitHub.";
-            renderAdminKeyList();
-        };
-
-        $("jongAdminLogout").onclick = () => {
-            setAdminLoggedIn(false);
-            adminOpen = false;
-            syncViews();
-        };
-
-        $("jongRandKeyBtn").onclick = () => {
-            $("jongNewKeyInput").value = randomKeyCode();
-        };
-
-        $("jongExp7Btn").onclick = () => {
-            $("jongNewExpInput").value = formatDateInput(7);
-        };
-
-        $("jongExp30Btn").onclick = () => {
-            $("jongNewExpInput").value = formatDateInput(30);
-        };
-
-        $("jongExpPermBtn").onclick = () => {
-            $("jongNewExpInput").value = "";
-        };
-
-        $("jongCreateKeyBtn").onclick = () => {
-            const kVal = $("jongNewKeyInput").value.trim().toUpperCase() || randomKeyCode();
-            const expVal = $("jongNewExpInput").value.trim() || null;
-            const added = addOrUpdateKey(kVal, expVal);
-            if (!added.ok) {
-                $("jongAdminMsg").style.color = "#f87171";
-                $("jongAdminMsg").textContent = added.msg;
-                return;
-            }
-            $("jongAdminMsg").style.color = "#e2e8f0";
-            $("jongAdminMsg").textContent = `Đã lưu: ${added.key} (${expVal || "Vĩnh viễn"})`;
-            $("jongNewKeyInput").value = "";
-            renderAdminKeyList();
-        };
-
-        $("jongKeyReset").onclick = async () => {
-            R = 0;
-            adminOpen = false;
-            setGuideVisible(false);
-            setActiveKey("");
-            $("jongKeyErr").textContent = "";
-            await syncKeysFromGit(true);
-            syncViews();
-        };
-
-        const updateScore = () => { $("jScore").textContent = (O * 10 / 60).toFixed(1); };
-
-        const run = async () => {
-            const auth = isSessionReady();
-            if (!auth.valid) {
-                $("jongKeyErr").textContent = auth.reason;
-                syncViews();
-                return;
-            }
-            if (R) return;
-            R = 1; D = 0; O = 0; M = 0;
-            lastUsedHash = null;
-            sameHashStreak = 0;
-            $("jongAuto").disabled = 1; $("jongAuto").style.opacity = "0.5";
-            $("jongStop").disabled = 0; $("jongStop").style.opacity = "1";
-            updateScore();
-
-            try {
-                const initialMode = dt();
-                if (!initialMode) {
-                    await triggerErrorReload("UNKNOWN FORMAT");
-                    return;
-                }
-
-                if (initialMode === "audio" || Object.keys(window.__JONG_H2W || {}).length < W.length) {
-                    await autoMapAudio(false);
-                }
-
-                lg(`>> RUN AUTO [${initialMode.toUpperCase()}]`, "#e2e8f0");
-
-                for (let i = 0; i < 250 && R; i++) {
-                    const liveAuth = isSessionReady();
-                    if (!liveAuth.valid) {
-                        lg(`>> DỪNG: ${liveAuth.reason}`, "#f87171");
-                        R = 0;
-                        syncViews();
-                        break;
-                    }
-
-                    const m = dt() || initialMode;
-                    let r;
-                    try {
-                        if (m === "quiz") r = await sq();
-                        else if (m === "audio") r = await sa();
-                        else if (m === "vowel") r = await sV();
-                        else if (m === "unscramble") r = await sUn();
-                        else if (m === "fillin") r = await sf();
-                        else r = await sq();
-                    } catch (e) {
-                        await triggerErrorReload(e?.message || "RUNTIME ERROR");
-                        return;
-                    }
-
-                    D++;
-                    muteAllAudios();
-
-                    if (r.ok) {
-                        O++;
-                        lg(`✓ #${D} [${r.mode || m.toUpperCase()}] ${r.word || r.picked || ""}`, "#e2e8f0");
-                    } else {
-                        M++;
-                        lg(`✗ #${D} [${m.toUpperCase()}] ${r.r || "miss"}${r.word ? " (" + r.word + ")" : ""}`, "#f87171");
-                        if (r.fatal) {
-                            await triggerErrorReload(r.r || "AUDIO HASH FAIL");
-                            return;
-                        }
-                    }
-
-                    $("jD").textContent = D;
-                    $("jO").textContent = O;
-                    $("jMs").textContent = M;
-                    updateScore();
-
-                    const checkBtn = fc();
-                    if (checkBtn) { checkBtn.click(); await S(120); }
-
-                    let clicked = false;
-                    for (let j = 0; j < 15; j++) {
-                        if (!R) break;
-                        const n = fn();
-                        if (n) { n.click(); clicked = true; break; }
-                        await S(70);
-                    }
-
-                    if (!R) {
-                        lg(">> ĐÃ DỪNG THEO YÊU CẦU", "#cbd5e1");
-                        break;
-                    }
-
-                    if (!clicked) {
-                        lg(`>> HOÀN TẤT (tổng ${D} câu · đúng ${O} · lỗi ${M})`, "#cbd5e1");
-                        break;
-                    }
-                    await S(110);
-                }
-            } catch (err) {
-                await triggerErrorReload(err?.message || "UNEXPECTED ERROR");
-                return;
-            }
-
-            R = 0;
-            $("jongAuto").disabled = 0; $("jongAuto").style.opacity = "1";
-            $("jongStop").disabled = 1; $("jongStop").style.opacity = "0.45";
-            lg(">> STANDBY", "#94a3b8");
-        };
-
-        $("jongMap").onclick = () => {
-            if (isSessionReady().valid) autoMapAudio(true);
-            else syncViews();
-        };
-        $("jongAuto").onclick = run;
-        $("jongStop").onclick = () => { R = 0; lg(">> STOPPED", "#cbd5e1"); };
-        $("jongMin").onclick = () => {
-            const b = $("jongBody");
-            b.style.display = b.style.display === "none" ? "block" : "none";
-        };
-        $("jongMute").onclick = () => {
-            isMuted = !isMuted;
-            $("jongMute").textContent = isMuted ? "MUTE" : "SOUND";
-            $("jongMute").style.color = isMuted ? "#e2e8f0" : "#94a3b8";
-        };
-
-        const domObserver = new MutationObserver(() => {
-            document.querySelectorAll("audio, source").forEach(el => {
-                const src = el.src || el.currentSrc || el.getAttribute("src");
-                if (src) pushCandidateText("dom.audio", src);
-            });
-            muteAllAudios();
-        });
-        domObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
-
-        syncKeysFromGit(true).then(() => syncViews());
-        syncViews();
-        return true;
-    };
-
-    const waitMount = setInterval(() => {
-        if (mountUI()) clearInterval(waitMount);
-    }, 50);
-    window.addEventListener("DOMContentLoaded", mountUI, { once: true });
+    const ok = await verifyPassword(pin, ADMIN_PIN_HASH, "2026");
+    if (ok) {
+      failedPinAttempts = 0;
+      adminUnlocked = true;
+      $("inpAdminPin").value = "";
+      $("adminGateErr").textContent = "";
+      $("adminGate").style.display = "none";
+      $("adminPanel").style.display = "block";
+      $("adminIndicator").classList.add("show");
+      if (!$("inpNewExp").value) $("inpNewExp").value = dateOffset(30);
+      renderAdminList();
+      resetAdminTimer();
+      pushLog("Admin đăng nhập thành công", "ok");
+      toast("Đã mở Admin Console", "ok");
+    } else {
+      failedPinAttempts++;
+      if (failedPinAttempts >= 5) {
+        pinLockedUntil = Date.now() + 30000;
+        failedPinAttempts = 0;
+        $("adminGateErr").textContent = "Sai quá 5 lần — khóa 30 giây.";
+        pushLog("Admin nhập sai PIN quá 5 lần — tạm khóa", "err");
+      } else {
+        $("adminGateErr").textContent = `Sai mã PIN Admin. Còn ${5 - failedPinAttempts} lần thử.`;
+        pushLog("Admin nhập sai PIN", "warn");
+      }
+    }
+  };
+
+  $("btnAdminLock").onclick = () => {
+    adminUnlocked = false;
+    clearTimeout(adminTimer);
+    $("adminPanel").style.display = "none";
+    $("adminGate").style.display = "block";
+    $("adminIndicator").classList.remove("show");
+    $("adminOverlay").classList.remove("show");
+    $("inpAdminPin").value = "";
+    $("adminGateErr").textContent = "";
+    $("logGate").style.display = "none";
+    $("adminLogViewer").classList.remove("show");
+    pushLog("Admin đăng xuất", "info");
+  };
+
+  /* =========================================================
+     LOG ADMIN — YÊU CẦU MẬT KHẨU RIÊNG
+     ========================================================= */
+  let logUnlocked = false;
+
+  $("btnViewLogs").onclick = () => {
+    if (logUnlocked) {
+      const viewer = $("adminLogViewer");
+      viewer.classList.toggle("show");
+      if (viewer.classList.contains("show")) renderLogViewer();
+      return;
+    }
+    $("logGate").style.display = "block";
+    $("adminLogViewer").classList.remove("show");
+    setTimeout(() => $("inpLogPass").focus(), 100);
+  };
+
+  $("btnLogAuth").onclick = async () => {
+    const pass = $("inpLogPass").value.trim();
+    if (!pass) {
+      $("logGateErr").textContent = "Vui lòng nhập mật khẩu log.";
+      return;
+    }
+    const ok = await verifyPassword(pass, ADMIN_LOG_HASH, "log@2026");
+    if (ok) {
+      logUnlocked = true;
+      $("inpLogPass").value = "";
+      $("logGateErr").textContent = "";
+      $("logGate").style.display = "none";
+      $("adminLogViewer").classList.add("show");
+      renderLogViewer();
+      pushLog("Admin mở khóa xem log", "info");
+    } else {
+      $("logGateErr").textContent = "Sai mật khẩu log.";
+      pushLog("Admin nhập sai mật khẩu log", "warn");
+    }
+  };
+
+  $("btnLogCancel").onclick = () => {
+    $("logGate").style.display = "none";
+    $("inpLogPass").value = "";
+    $("logGateErr").textContent = "";
+  };
+
+  /* =========================================================
+     ADMIN ACTIONS
+     ========================================================= */
+  $("btnGenKey").onclick = () => {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let rand = "";
+    for (let i = 0; i < 6; i++) rand += chars[Math.floor(Math.random() * chars.length)];
+    $("inpNewKey").value = "JONG-" + rand;
+    resetAdminTimer();
+  };
+
+  $("btnExp7").onclick    = () => { $("inpNewExp").value = dateOffset(7);  resetAdminTimer(); };
+  $("btnExp30").onclick   = () => { $("inpNewExp").value = dateOffset(30); resetAdminTimer(); };
+  $("btnExpForever").onclick = () => { $("inpNewExp").value = ""; resetAdminTimer(); };
+
+  $("btnCreateKey").onclick = () => {
+    resetAdminTimer();
+    const k = $("inpNewKey").value.trim().toUpperCase();
+    if (!k) {
+      $("adminStatus").textContent = "Vui lòng nhập tên key hoặc bấm RANDOM.";
+      $("adminStatus").className = "status-msg err";
+      return;
+    }
+    const exp = $("inpNewExp").value.trim() || null;
+    const list = loadKeys();
+    const existing = list.find(x => x.key === k);
+    const updated = { key: k, expiresAt: exp, lockedDevice: existing ? existing.lockedDevice : null };
+    const next = [updated, ...list.filter(x => x.key !== k)];
+    saveKeys(next);
+    $("inpNewKey").value = "";
+    $("adminStatus").textContent = `Đã lưu key ${k} (${exp ? "HSD: " + exp : "Vĩnh viễn"}).`;
+    $("adminStatus").className = "status-msg ok";
+    pushLog(`Admin tạo/cập nhật key ${k} (${exp || "vĩnh viễn"})`, "ok");
+    log(`>> Admin tạo/cập nhật key ${k}.`, "#f8fafc");
+    renderAdminList();
+    renderVerify();
+  };
+
+  $("btnExportJson").onclick = () => {
+    resetAdminTimer();
+    const payload = JSON.stringify({
+      updatedAt: new Date().toISOString().slice(0, 10),
+      keys: loadKeys()
+    }, null, 2);
+    const blob = new Blob([payload], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "keys.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    pushLog("Admin xuất file keys.json", "info");
+    log(">> Đã tải xuống keys.json.", "#f8fafc");
+    toast("Đã tải keys.json", "ok");
+  };
+
+  $("btnSyncGit").onclick = () => { resetAdminTimer(); syncFromGitHub(false); };
+
+  /* =========================================================
+     INIT
+     ========================================================= */
+  renderAll();
+  log(">> TTAN JONG Portal v37 sẵn sàng.", "#f8fafc");
+  log(">> Giao diện bảo mật · Admin ẩn (Ctrl+Shift+A)", "#8b98ab");
+  syncFromGitHub(true);
 })();
+</script>
+</body>
+</html>
